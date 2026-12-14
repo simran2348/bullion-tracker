@@ -23,21 +23,35 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"
-      },
-      {
-        "label": "Example form",
-        "description": "Show a simple form",
-        "location": "subreddit",
-        "forUserType": "moderator",
-        "endpoint": "/internal/menu/example-form"
       }
     ]
   },
-  "forms": {
-    "exampleForm": "/internal/form/example-submit"
-  },
   "triggers": {
-    "onAppInstall": "/internal/triggers/on-app-install"
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onAppUpgrade": "/internal/triggers/on-app-upgrade"
+  },
+  "scheduler": {
+    "tasks": {
+      "refresh-rates": {
+        "endpoint": "/internal/scheduler/refresh-rates",
+        "cron": "*/10 * * * *"
+      }
+    }
+  },
+  "permissions": {
+    "http": {
+      "enable": true,
+      "domains": ["api.dharun.dev"]
+    }
+  },
+  "settings": {
+    "global": {
+      "bullionApiKey": {
+        "type": "string",
+        "label": "India API key (api.dharun.dev)",
+        "isSecret": true
+      }
+    }
   },
   "scripts": {
     "dev": "vite build --watch",

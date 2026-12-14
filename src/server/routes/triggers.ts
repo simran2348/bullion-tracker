@@ -2,11 +2,13 @@ import { Hono } from 'hono';
 import type { OnAppInstallRequest, TriggerResponse } from '@devvit/web/shared';
 import { context } from '@devvit/web/server';
 import { createPost } from '../core/post';
+import { refreshRates } from '../core/rates';
 
 export const triggers = new Hono();
 
 triggers.post('/on-app-install', async (c) => {
   try {
+    await refreshRates();
     const post = await createPost();
     const input = await c.req.json<OnAppInstallRequest>();
 
@@ -27,4 +29,10 @@ triggers.post('/on-app-install', async (c) => {
       400
     );
   }
+});
+
+/** Updates fetch straight away instead of waiting for the next scheduled run. */
+triggers.post('/on-app-upgrade', async (c) => {
+  await refreshRates();
+  return c.json<TriggerResponse>({ status: 'success' }, 200);
 });

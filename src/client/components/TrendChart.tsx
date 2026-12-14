@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { MouseEvent, PointerEvent } from 'react';
-import type { PriceSeries } from '../../shared/market';
 import { useSize } from '../hooks/useSize';
 import {
   formatAxisDate,
@@ -10,8 +9,8 @@ import {
   formatSignedRupees,
   tickFormatter,
 } from '../lib/format';
-import { RANGES, changeBetween } from '../lib/trend';
-import type { Mood, RangeId } from '../lib/trend';
+import { changeBetween } from '../lib/trend';
+import type { Mood, Trend } from '../lib/trend';
 import { BUDDY_HEIGHT, BUDDY_WIDTH, IngotBuddy } from './IngotBuddy';
 
 /** Headroom fits the ingot standing on the highest point. */
@@ -54,8 +53,7 @@ const toPath = (points: Point[]) =>
 
 type TrendChartProps = {
   name: string;
-  series: PriceSeries;
-  range: RangeId;
+  trend: Trend;
   mood: Mood;
   /** What the ingot says while he is at rest. */
   message: string;
@@ -74,8 +72,7 @@ type TrendChartProps = {
  */
 export const TrendChart = ({
   name,
-  series: { times, prices },
-  range,
+  trend: { times, prices, label, isDaily },
   mood,
   message,
   pokes,
@@ -121,11 +118,13 @@ export const TrendChart = ({
   );
   const spanEdges = compare ? [points[spanStart], points[spanEnd]] : [];
   const { ticks, format: formatTick } = getTicks(min, max);
-  const axisDates = [
+  const axisEnds = [
     { seconds: start, anchor: 'start' },
-    { seconds: start + span / 2, anchor: 'middle' },
     { seconds: start + span, anchor: 'end' },
   ] as const;
+  const axisMiddle = { seconds: start + span / 2, anchor: 'middle' } as const;
+  // With only a few rates, a middle date would name a day that has none.
+  const axisDates = last > 3 ? [...axisEnds, axisMiddle] : axisEnds;
 
   const spot = points[active] ?? { x: plotRight, y: floor };
   const before =
@@ -180,7 +179,7 @@ export const TrendChart = ({
     prices[Math.max(spanStart, active)] ?? 0
   );
   const price = formatRupees(prices[active] ?? 0);
-  const date = formatPointDate(times[active] ?? 0, range);
+  const date = formatPointDate(times[active] ?? 0, isDaily);
 
   return (
     <div
@@ -200,7 +199,7 @@ export const TrendChart = ({
         max={last}
         value={active}
         onChange={(event) => setPicked(Number(event.target.value))}
-        aria-label={`${name} price, ${RANGES[range].label}`}
+        aria-label={`${name} price, ${label}`}
         aria-valuetext={`${price}, ${date}`}
       />
       <svg
@@ -243,7 +242,7 @@ export const TrendChart = ({
             textAnchor={anchor}
             className="fill-(--muted) text-[10px] font-semibold wide:text-[11px]"
           >
-            {formatAxisDate(seconds, range)}
+            {formatAxisDate(seconds, span)}
           </text>
         ))}
         <g

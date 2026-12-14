@@ -48,7 +48,7 @@ export const PriceHero = ({
         <span>{status}</span>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[30px] leading-[1.2] font-black tracking-[-0.03em] wide:text-4xl">
+        <p className="text-[30px] leading-[1.2] font-black tracking-[-0.03em] wide:text-[34px]">
           {value}
         </p>
         <div className="flex flex-col items-end gap-0.5 text-[11px] font-semibold wide:text-xs">

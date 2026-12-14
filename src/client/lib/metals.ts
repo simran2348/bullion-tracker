@@ -7,6 +7,8 @@ export type Purity = {
   hallmark: string;
   /** Share of the finest-purity price, the way IBJA derives its rates. */
   factor: number;
+  /** True where IBJA publishes no rate and we work it out from 999. */
+  isDerived?: boolean;
 };
 
 export type MetalInfo = {
@@ -34,7 +36,13 @@ export const METALS: Record<MetalId, MetalInfo> = {
     quoteLabel: '1 kg',
     purities: [
       { label: 'Fine', item: '999 silver', hallmark: '999', factor: 1 },
-      { label: 'Sterling', item: '925 silver', hallmark: '925', factor: 0.925 },
+      {
+        label: 'Sterling',
+        item: '925 silver',
+        hallmark: '925',
+        factor: 0.925,
+        isDerived: true,
+      },
     ],
   },
   platinum: {
@@ -48,6 +56,7 @@ export const METALS: Record<MetalId, MetalInfo> = {
         item: '950 platinum',
         hallmark: '950',
         factor: 0.95,
+        isDerived: true,
       },
     ],
   },

@@ -1,29 +1,18 @@
 export type MetalId = 'gold' | 'silver' | 'platinum';
 
+export const METAL_IDS: readonly MetalId[] = ['gold', 'silver', 'platinum'];
+
+/** Published rates, oldest first. IBJA sets two each working day: AM and PM. */
 export type PriceSeries = {
-  /** Unix seconds, oldest first. */
+  /** Unix seconds. AM rates are stamped 12:00 India time, PM rates 17:00. */
   times: number[];
-  /** Same length as `times`, in the metal's quoted unit. */
+  /** ₹ for 999 purity before GST: per 10 g, or per kg for silver. */
   prices: number[];
 };
 
-export type MetalMarket = {
-  /** Latest price in ₹ for the finest purity and quoted unit, before GST. */
-  price: number;
-  series: {
-    /** Last 24 hours, every 15 minutes. */
-    day: PriceSeries;
-    /** Last 7 days, hourly. */
-    week: PriceSeries;
-    /** Last 12 months, daily. */
-    year: PriceSeries;
-  };
+export type MetalRates = PriceSeries & {
+  /** Unix seconds when we last got this metal's rates from the price API. */
+  refreshedAt: number;
 };
 
-export type MarketSnapshot = {
-  /** ISO 8601 time of the latest price. */
-  updatedAt: string;
-  /** True while the numbers are made up, so the UI can say so. */
-  isSample: boolean;
-  metals: Record<MetalId, MetalMarket>;
-};
+export type Market = Record<MetalId, MetalRates>;

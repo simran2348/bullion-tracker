@@ -1,5 +1,3 @@
-import type { RangeId } from './trend';
-
 const TIME_ZONE = 'Asia/Kolkata';
 
 const rupees = new Intl.NumberFormat('en-IN', {
@@ -9,14 +7,16 @@ const rupees = new Intl.NumberFormat('en-IN', {
 });
 const grams = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 
-const time = new Intl.DateTimeFormat('en-IN', {
-  hour: 'numeric',
-  minute: '2-digit',
-  timeZone: TIME_ZONE,
-});
 const day = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',
   month: 'short',
+  timeZone: TIME_ZONE,
+});
+const dayAndTime = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
   timeZone: TIME_ZONE,
 });
 const fullDay = new Intl.DateTimeFormat('en-IN', {
@@ -70,27 +70,24 @@ export const tickFormatter = (step: number, max: number) => {
   return (value: number) => `₹${(value / unit).toFixed(digits)}${suffix}`;
 };
 
-/** Label for a point on the chart, as precise as the range allows. */
-export const formatPointDate = (seconds: number, range: RangeId) => {
-  const date = new Date(seconds * 1000);
-  if (range === '1D') return time.format(date);
-  if (range === '1W') return `${day.format(date)}, ${time.format(date)}`;
-  if (range === '1M') return day.format(date);
-  return fullDay.format(date);
-};
+export const formatDay = (seconds: number) =>
+  day.format(new Date(seconds * 1000));
 
-export const formatAxisDate = (seconds: number, range: RangeId) => {
-  const date = new Date(seconds * 1000);
-  if (range === '1D') return time.format(date);
-  if (range === '6M' || range === '1Y') return month.format(date);
-  return day.format(date);
-};
+export const formatDayAndTime = (seconds: number) =>
+  `${dayAndTime.format(new Date(seconds * 1000))} IST`;
 
-export const formatAgo = (iso: string, now: number) => {
-  const minutes = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
-  if (minutes < 1) return 'Updated just now';
-  if (minutes < 60) return `Updated ${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `Updated ${hours} hr ago`;
-  return `Updated ${day.format(Date.parse(iso))}`;
-};
+/** IBJA's name for the rate: AM is stamped 12:00 in India, and PM 17:00. */
+export const sessionOf = (seconds: number) =>
+  (seconds / 3600 + 5.5) % 24 < 15 ? 'AM' : 'PM';
+
+/** Label for a point on the chart. A closing rate stands for its whole day. */
+export const formatPointDate = (seconds: number, isDaily: boolean) =>
+  isDaily
+    ? fullDay.format(new Date(seconds * 1000))
+    : `${formatDay(seconds)}, ${sessionOf(seconds)}`;
+
+/** Days for a short axis, months once it covers about four of them. */
+export const formatAxisDate = (seconds: number, spanSeconds: number) =>
+  spanSeconds > 120 * 86_400
+    ? month.format(new Date(seconds * 1000))
+    : formatDay(seconds);
