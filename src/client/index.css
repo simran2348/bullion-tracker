@@ -1,1 +1,129 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/reddit-sans';
+
+@theme {
+  --font-sans: 'Reddit Sans Variable', system-ui, sans-serif;
+  /* Posts at least this wide show the trend and calculator side by side. */
+  --breakpoint-wide: 640px;
+}
+
+/*
+ * The whole post floods with the selected metal's colour.
+ *   flood    page background          ink    text and strong controls
+ *   hill     area under the trend     line   the trend line
+ *   surface  cards and the bubble     muted  secondary text
+ */
+[data-metal] {
+  --up: #d93900;
+  --down: #5a4be0;
+  --flat: #57606a;
+  --outline: #1d1600;
+  --limb: var(--outline);
+  --muted: color-mix(in oklab, var(--ink) 76%, var(--flood));
+  --rule: color-mix(in oklab, var(--ink) 16%, transparent);
+}
+[data-metal='gold'] {
+  --flood: #ffc42e;
+  --hill: #ffe08a;
+  --surface: #fffaec;
+  --ink: #251a00;
+  --line: #251a00;
+  --ingot: #ffab00;
+  --ingot-top: #ffe27a;
+}
+[data-metal='silver'] {
+  --flood: #b5cce4;
+  --hill: #d8e6f4;
+  --surface: #f7fafd;
+  --ink: #0f1c2b;
+  --line: #0f1c2b;
+  --ingot: #93a9c0;
+  --ingot-top: #e9f1f9;
+}
+[data-metal='platinum'] {
+  --flood: #9edccb;
+  --hill: #cbf0e5;
+  --surface: #f3fcf9;
+  --ink: #06251d;
+  --line: #06251d;
+  --ingot: #6fbfaa;
+  --ingot-top: #dcf7ef;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-metal] {
+    --limb: var(--line);
+  }
+  [data-metal='gold'] {
+    --flood: #231a05;
+    --hill: #43330a;
+    --surface: #382b0c;
+    --ink: #ffebb8;
+    --line: #ffc42e;
+  }
+  [data-metal='silver'] {
+    --flood: #111a25;
+    --hill: #24364a;
+    --surface: #1f2e3f;
+    --ink: #dfebf8;
+    --line: #b5cce4;
+  }
+  [data-metal='platinum'] {
+    --flood: #0a1f19;
+    --hill: #17443a;
+    --surface: #143a30;
+    --ink: #d3f5ea;
+    --line: #9edccb;
+  }
+}
+
+/* Never trap the feed: vertical swipes always belong to Reddit. */
+html,
+body {
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  15% {
+    transform: translateY(0) scale(1.12, 0.84);
+  }
+  45% {
+    transform: translateY(-9px) scale(0.95, 1.06);
+  }
+  80% {
+    transform: translateY(0) scale(1.07, 0.92);
+  }
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+.animate-hop {
+  animation: hop 480ms ease-out;
+  transform-origin: 50% 100%;
+}
+.animate-blink {
+  animation: blink 5s infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
