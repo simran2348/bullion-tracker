@@ -1,35 +1,52 @@
 import './index.css';
 
-import { StrictMode } from 'react';
+import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IngotBuddy } from './components/IngotBuddy';
+import type { Community } from '../shared/community';
+import type { Market } from '../shared/market';
+import { Home } from './components/Home';
+import { LoadScreen } from './components/LoadScreen';
 import { Tracker } from './components/Tracker';
-import { useMarket } from './hooks/useMarket';
+import { useServerData } from './hooks/useServerData';
+
+/** Matches how often the server refreshes the member count. */
+const COMMUNITY_RELOAD_MS = 60_000;
 
 export const Splash = () => {
-  const { state, retry } = useMarket();
-  if (state.status === 'ready') return <Tracker market={state.market} />;
+  const [page, setPage] = useState<'home' | 'rates'>('home');
+  const community = useServerData<Community>(
+    '/api/community',
+    COMMUNITY_RELOAD_MS
+  );
+  const market = useServerData<Market>('/api/market');
+  const openHome = () => setPage('home');
+  const openRates = () => setPage('rates');
 
-  const hasFailed = state.status === 'error';
-  return (
-    <main
-      data-metal="gold"
-      className="flex h-dvh flex-col items-center justify-center gap-3 bg-(--flood) p-4 font-sans text-sm font-bold text-(--ink)"
-    >
-      <IngotBuddy mood={hasFailed ? 'down' : 'flat'} />
-      <p role="status">
-        {hasFailed ? 'Couldn’t load the rates.' : 'Getting the rates…'}
-      </p>
-      {hasFailed && (
-        <button
-          type="button"
-          onClick={retry}
-          className="h-9 cursor-pointer rounded-xl bg-(--ink) px-4 text-(--flood) outline-offset-2 outline-(--ink) focus-visible:outline-2"
-        >
-          Try again
-        </button>
-      )}
-    </main>
+  if (page === 'rates') {
+    return market.data ? (
+      <Tracker market={market.data} onHome={openHome} />
+    ) : (
+      <LoadScreen
+        what="the rates"
+        hasFailed={market.hasFailed}
+        onRetry={market.retry}
+        other={{ label: 'Member goal', onOpen: openHome }}
+      />
+    );
+  }
+  return community.data ? (
+    <Home
+      community={community.data}
+      market={market.data}
+      onOpenRates={openRates}
+    />
+  ) : (
+    <LoadScreen
+      what="the member count"
+      hasFailed={community.hasFailed}
+      onRetry={community.retry}
+      other={{ label: 'See rates', onOpen: openRates }}
+    />
   );
 };
 

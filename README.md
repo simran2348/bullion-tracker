@@ -1,35 +1,34 @@
-## Devvit React Starter
+# Bullion Tracker
 
-A starter to build web applications on Reddit's developer platform
+Bullion Tracker adds a post to your subreddit that does two things:
 
-- [Devvit](https://developers.reddit.com/): A way to build and deploy immersive games on Reddit
-- [Vite](https://vite.dev/): For compiling the webView
-- [React](https://react.dev/): For UI
-- [Hono](https://hono.dev/): For backend logic
-- [Tailwind](https://tailwindcss.com/): For styles
-- [TypeScript](https://www.typescriptlang.org/): For type safety
+- **Member goal:** shows how many members the subreddit has and how far it is from its next goal, with a progress bar that fills up. When the goal is reached, the bar turns into a postcard with the date.
+- **Gold, silver and platinum rates for India:** one tap away, with price trends, a comparison between any two dates, and a calculator that includes GST and making charges.
 
-## Getting Started
+It is for Indian communities that talk about gold, jewellery, savings or prices, and for any subreddit that wants to celebrate its growth. The rates are for information only. The app does not sell anything, link to sellers or give financial advice.
 
-> Make sure you have Node 22 downloaded on your machine before running!
+## For moderators
 
-1. Run `npm create devvit@latest --template=react`
-2. Go through the installation wizard. You will need to create a Reddit account and connect it to Reddit developers
-3. Copy the command on the success page into your terminal
+1. Install the app. It makes its first post for you.
+2. Pin the post if you want it to stay at the top of the subreddit.
+3. To change the goal, open the subreddit menu (`...`) and choose **Set member goal**. If you never set one, the app picks the next round number.
+4. To make another post, choose **Create a new post** from the same menu.
+
+There is one goal for the whole subreddit, so every post from the app shows the same one. After a goal is reached, the postcard stays up until you set a new goal.
+
+The member count refreshes every minute.
+
+## The Join button
+
+Tapping **Join** makes the person a member of the subreddit, using their own account. It only happens when they tap the button, and Reddit may ask for their permission first. If Reddit does not allow it, the button opens the subreddit so they can join there. Everything else in the app works without joining.
+
+The app does not save who tapped the button.
 
 ## Rates
 
-The server fetches gold, silver and platinum rates every 10 minutes and saves them in Redis. Posts only read the saved copy. The rates are set by the India Bullion and Jewellers Association (IBJA) twice each working day, so most runs find nothing new.
+The rates are published by the India Bullion and Jewellers Association (IBJA) twice each working day, without GST and making charges. The server checks for new rates every 10 minutes and saves them, and posts read the saved copy. Each post shows the date of the rate and when it was last refreshed.
 
-The app ships with rates from 11 November to 14 December 2026 in `src/server/data/seed.json`, so it has something to show before its first fetch.
-
-To add the API key, upload the app once and then run:
-
-```sh
-npx devvit settings set bullionApiKey
-```
-
-The key is optional. Without one, the API allows fewer requests per minute.
+IBJA does not run or endorse this app.
 
 ## Fetch Domains
 
@@ -37,11 +36,24 @@ The following domain is requested for this app:
 
 - `api.dharun.dev`: India API, a public data API with public documentation at https://api.dharun.dev/docs/bullion and an OpenAPI description at https://api.dharun.dev/openapi.json. The server uses it to read IBJA's gold, silver and platinum rates from `GET /v1/bullion/history`. It only reads data, and sends no Reddit user data.
 
-## Commands
+## Terms and privacy
 
-- `npm run dev`: Starts a development server where you can develop your application live on Reddit.
-- `npm run build`: Builds your client and server projects
-- `npm run deploy`: Uploads a new version of your app
-- `npm run launch`: Publishes your app for review
-- `npm run login`: Logs your CLI into Reddit
-- `npm run type-check`: Type checks, lints, and prettifies your app
+- [Terms and Conditions](https://github.com/simran2348/bullion-tracker/blob/main/TERMS.md)
+- [Privacy Policy](https://github.com/simran2348/bullion-tracker/blob/main/PRIVACY.md)
+
+## For developers
+
+The app uses Devvit Web with React, Tailwind CSS and Hono.
+
+- `npm run dev`: run the app live in the test subreddit
+- `npm run build`: build the client and server
+- `npm run deploy`: upload a new version
+- `npm run launch`: submit the app for review
+
+The rates from 11 November to 14 December 2026 ship with the app in `src/server/data/seed.json`, so there is something to show before the first fetch. Calls to the price API stay off until Reddit approves the domain. To turn them on, set `IS_PRICE_API_APPROVED` to `true` in `src/server/core/rates.ts`.
+
+The API key is optional. To set it, upload the app once and then run:
+
+```sh
+npx devvit settings set bullionApiKey
+```

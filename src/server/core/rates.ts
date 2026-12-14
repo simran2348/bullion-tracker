@@ -5,6 +5,12 @@ import seed from '../data/seed.json';
 
 const HISTORY_URL = 'https://api.dharun.dev/v1/bullion/history';
 
+/**
+ * Reddit blocks the price API until it approves the domain. Set this to true
+ * once it has, and the next scheduled run will catch up.
+ */
+const IS_PRICE_API_APPROVED: boolean = false;
+
 /** When the rates in seed.json were fetched. */
 const SEED_REFRESHED_AT = Date.parse('2026-12-14T16:54:00+05:30') / 1000;
 
@@ -79,6 +85,7 @@ const refreshMetal = async (metal: MetalId) => {
  * stop the others, and whatever was saved before stays in place.
  */
 export const refreshRates = async () => {
+  if (!IS_PRICE_API_APPROVED) return;
   const results = await Promise.allSettled(METAL_IDS.map(refreshMetal));
   results.forEach((result, index) => {
     if (result.status === 'rejected') {

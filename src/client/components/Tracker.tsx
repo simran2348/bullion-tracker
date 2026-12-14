@@ -40,7 +40,12 @@ const VIEW_OPTIONS: readonly { id: ViewId; label: string }[] = [
   { id: 'calculator', label: 'Calculator' },
 ];
 
-export const Tracker = ({ market }: { market: Market }) => {
+type TrackerProps = {
+  market: Market;
+  onHome: () => void;
+};
+
+export const Tracker = ({ market, onHome }: TrackerProps) => {
   const [metalId, setMetalId] = useState<MetalId>('gold');
   const [purityLabel, setPurityLabel] = useState('24K');
   const [range, setRange] = useState<RangeId>('1M');
@@ -113,13 +118,36 @@ export const Tracker = ({ market }: { market: Market }) => {
       className="flex h-dvh justify-center bg-(--flood) font-sans text-(--ink) transition-colors duration-300"
     >
       <div className="flex max-h-[600px] w-full max-w-[780px] flex-col gap-2.5 p-4">
-        <Segmented
-          label="Metal"
-          size="lg"
-          options={METAL_OPTIONS}
-          value={metalId}
-          onChange={setMetalId}
-        />
+        <nav className="flex gap-1.5">
+          <button
+            type="button"
+            aria-label="Back to the member goal"
+            onClick={onHome}
+            className="grid w-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-(--rule) outline-offset-2 outline-(--ink) focus-visible:outline-2"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              className="size-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 3 5 8l5 5" />
+            </svg>
+          </button>
+          <div className="min-w-0 flex-1">
+            <Segmented
+              label="Metal"
+              size="lg"
+              options={METAL_OPTIONS}
+              value={metalId}
+              onChange={setMetalId}
+            />
+          </div>
+        </nav>
         <div className="flex min-h-0 flex-1 flex-col gap-2.5 wide:flex-row wide:gap-5">
           <div
             className={`flex min-h-0 min-w-0 flex-col gap-2 wide:flex-1 ${view === 'trend' ? 'flex-1' : ''}`}

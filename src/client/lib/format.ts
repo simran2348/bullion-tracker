@@ -6,6 +6,7 @@ const rupees = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 0,
 });
 const grams = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
+const count = new Intl.NumberFormat('en-IN');
 
 const day = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',
@@ -46,6 +47,11 @@ export const toDateKey = (seconds: number) =>
 export const formatDateKey = (key: string) =>
   fullDay.format(new Date(`${key}T12:00:00+05:30`));
 
+export const formatCount = (value: number) => count.format(value);
+
+export const formatFullDay = (seconds: number) =>
+  fullDay.format(new Date(seconds * 1000));
+
 export const formatRupees = (value: number) => rupees.format(value);
 
 export const formatGrams = (value: number) => `${grams.format(value)} g`;
@@ -83,7 +89,7 @@ export const sessionOf = (seconds: number) =>
 /** Label for a point on the chart. A closing rate stands for its whole day. */
 export const formatPointDate = (seconds: number, isDaily: boolean) =>
   isDaily
-    ? fullDay.format(new Date(seconds * 1000))
+    ? formatFullDay(seconds)
     : `${formatDay(seconds)}, ${sessionOf(seconds)}`;
 
 /** Days for a short axis, months once it covers about four of them. */

@@ -23,8 +23,18 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"
+      },
+      {
+        "label": "Set member goal",
+        "description": "bullion-tracker",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/member-goal"
       }
     ]
+  },
+  "forms": {
+    "memberGoal": "/internal/form/member-goal"
   },
   "triggers": {
     "onAppInstall": "/internal/triggers/on-app-install",
@@ -35,10 +45,18 @@
       "refresh-rates": {
         "endpoint": "/internal/scheduler/refresh-rates",
         "cron": "*/10 * * * *"
+      },
+      "refresh-members": {
+        "endpoint": "/internal/scheduler/refresh-members",
+        "cron": "* * * * *"
       }
     }
   },
   "permissions": {
+    "reddit": {
+      "enable": true,
+      "asUser": ["SUBSCRIBE_TO_SUBREDDIT"]
+    },
     "http": {
       "enable": true,
       "domains": ["api.dharun.dev"]

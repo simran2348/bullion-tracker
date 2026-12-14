@@ -109,6 +109,32 @@ body {
     transform: scaleY(0.1);
   }
 }
+@keyframes postcard {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) rotate(-5deg);
+  }
+}
+@keyframes postmark {
+  0%,
+  60% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+.animate-postcard {
+  animation: postcard 420ms ease-out;
+}
+.animate-postmark {
+  animation: postmark 800ms ease-in;
+}
+/* Bites out of all four edges, like a torn postage stamp. */
+.stamp {
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px)
+      no-repeat,
+    radial-gradient(circle 3px, #0000 98%, #000) -6px -6px / 12px 12px;
+}
 .animate-hop {
   animation: hop 480ms ease-out;
   transform-origin: 50% 100%;
