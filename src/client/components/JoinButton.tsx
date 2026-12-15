@@ -1,12 +1,20 @@
 import { navigateTo } from '@devvit/web/client';
+import type { Community } from '../../shared/community';
 import { useJoin } from '../hooks/useJoin';
 
 const STYLE =
   'flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-(--ink) px-3 text-[15px] font-bold text-(--flood) outline-offset-2 outline-(--ink) focus-visible:outline-2';
 
 /** Joins in one tap, or sends people to the subreddit if Reddit refuses. */
-export const JoinButton = ({ name }: { name: string }) => {
-  const { status, join } = useJoin();
+export const JoinButton = ({
+  name,
+  onCount,
+}: {
+  name: string;
+  /** Gets the new member count after joining. */
+  onCount: (community: Community) => void;
+}) => {
+  const { status, join } = useJoin(onCount);
   if (status === 'joined') {
     return (
       <p
@@ -33,9 +41,13 @@ export const JoinButton = ({ name }: { name: string }) => {
       </div>
     );
   }
-  // Stays tappable while joining, in case Reddit's prompt was dismissed.
   return (
-    <button type="button" onClick={join} className={STYLE}>
+    <button
+      type="button"
+      onClick={join}
+      aria-busy={status === 'joining'}
+      className={STYLE}
+    >
       <span className="truncate">
         {status === 'joining' ? 'Joining…' : `Join r/${name}`}
       </span>

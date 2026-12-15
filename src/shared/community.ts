@@ -15,6 +15,11 @@ export type Community = {
   reached: Milestone | null;
 };
 
+/** The reply to a join: the new count, or null if it could not be read. */
+export type Joined = {
+  community: Community | null;
+};
+
 /** What the post needs to know about the person looking at it. */
 export type Viewer = {
   /** Moderators can post the goal card to the subreddit. */

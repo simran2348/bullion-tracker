@@ -2,11 +2,23 @@ import { context, reddit, redis } from '@devvit/web/server';
 import type { Community, Milestone } from '../../shared/community';
 
 /**
- * A hash of members, goal, step, reachedGoal and reachedAt. There is one goal
- * per subreddit, and one latest milestone. Step is the interval moderators
- * chose between goals, if any.
+ * A hash of members, goal, step, reachedGoal, reachedAt, joinedCount and
+ * joinedUntil. There is one goal per subreddit, and one latest milestone. Step
+ * is the interval moderators chose between goals, if any. The joined fields
+ * hold the count after joins through the app, until Reddit's count catches up.
  */
 const KEY = 'community';
+
+/** How long a join through the app can lift the count above Reddit's own. */
+const JOIN_GRACE_SECONDS = 5 * 60;
+
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+
+/** The count after recent joins through the app, or 0 once they have expired. */
+const joinedCount = (saved: Record<string, string>) =>
+  Number(saved.joinedUntil ?? 0) > nowSeconds()
+    ? Number(saved.joinedCount ?? 0)
+    : 0;
 
 const FIRST_GOAL = 10;
 const ROUND_STEPS = [1.5, 2, 2.5, 3, 4, 5, 7.5, 10];
@@ -42,17 +54,22 @@ export const goalAfter = (
 /**
  * Saves the latest member count. When it reaches the goal, that becomes the
  * latest milestone and the next goal takes over straight away.
+ *
+ * Recent joins through the app can show a higher count for a few minutes, as
+ * Reddit is slow to count them. Only Reddit's own count completes a goal, so a
+ * member tapping Join again can never complete one early.
  */
-export const refreshCommunity = async (): Promise<Community> => {
+const refresh = async () => {
   const [subreddit, saved] = await Promise.all([
     reddit.getCurrentSubreddit(),
     redis.hGetAll(KEY),
   ]);
-  const members = subreddit.numberOfSubscribers;
-  const target = Number(saved.goal ?? suggestGoal(members));
-  const isReached = members >= target;
+  const counted = subreddit.numberOfSubscribers;
+  const members = Math.max(counted, joinedCount(saved));
+  const target = Number(saved.goal ?? suggestGoal(counted));
+  const isReached = counted >= target;
   const reached = isReached
-    ? { goal: target, reachedAt: Math.floor(Date.now() / 1000) }
+    ? { goal: target, reachedAt: nowSeconds() }
     : toMilestone(saved);
   const goal = isReached
     ? goalAfter(target, members, Number(saved.step ?? 0))
@@ -65,7 +82,32 @@ export const refreshCommunity = async (): Promise<Community> => {
       reachedAt: String(reached.reachedAt),
     }),
   });
-  return { name: subreddit.name, members, goal, reached };
+  const community: Community = { name: subreddit.name, members, goal, reached };
+  return { community, counted };
+};
+
+export const refreshCommunity = async () => (await refresh()).community;
+
+/** Reddit's member count right now. */
+export const countMembers = async () =>
+  (await reddit.getCurrentSubreddit()).numberOfSubscribers;
+
+/**
+ * After someone joins through the app: checks the goal against Reddit's count
+ * straight away, and shows them counted even if Reddit has not caught up yet.
+ * countBefore is Reddit's count from just before the join.
+ */
+export const recordJoin = async (countBefore: number): Promise<Community> => {
+  const { community, counted } = await refresh();
+  // Reddit already counts them, or counted someone else in the meantime.
+  if (counted > countBefore) return community;
+  const members = Math.max(countBefore, community.members) + 1;
+  await redis.hSet(KEY, {
+    members: String(members),
+    joinedCount: String(members),
+    joinedUntil: String(nowSeconds() + JOIN_GRACE_SECONDS),
+  });
+  return { ...community, members };
 };
 
 /** The last saved count. Only a brand new install has to ask Reddit for it. */

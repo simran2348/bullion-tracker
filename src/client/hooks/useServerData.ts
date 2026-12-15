@@ -45,5 +45,11 @@ export const useServerData = <T>(path: string, reloadMs?: number) => {
     setHasFailed(false);
     setAttempt(attempt + 1);
   };
-  return { data, hasFailed: hasFailed && data === null, retry };
+  return {
+    data,
+    hasFailed: hasFailed && data === null,
+    retry,
+    /** Shows newer data straight away, such as a reply to an action. */
+    replace: setData,
+  };
 };

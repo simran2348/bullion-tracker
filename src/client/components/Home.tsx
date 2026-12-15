@@ -51,6 +51,8 @@ type HomeProps = {
   /** Tapping the ingot moves the colours on to the next metal. */
   onSwitchMetal: () => void;
   onOpenRates: () => void;
+  /** Shows a newer member count, such as straight after joining. */
+  onCommunityChange: (community: Community) => void;
 };
 
 /** The first thing people see: the member goal, with today's rates below. */
@@ -60,6 +62,7 @@ export const Home = ({
   metalId,
   onSwitchMetal,
   onOpenRates,
+  onCommunityChange,
 }: HomeProps) => {
   const { isCelebrating, finish } = useCelebration(community.reached);
   const [hasSaidYay, setHasSaidYay] = useState(false);
@@ -94,7 +97,7 @@ export const Home = ({
             isEntering={hasSaidYay}
           />
         )}
-        <JoinButton name={community.name} />
+        <JoinButton name={community.name} onCount={onCommunityChange} />
         <RatesTicker market={market} onOpen={onOpenRates} />
       </div>
       {burst && <Confetti burst={burst} />}

@@ -17,7 +17,7 @@ It is for Indian communities that talk about gold, jewellery, savings or prices,
 
 There is one goal for the whole subreddit, so every post from the app shows the same one. When it is reached, the next goal takes over straight away. Each person sees the postcard until they tap **Yayy!**, for up to 7 days after the goal was reached.
 
-The member count refreshes every minute.
+The server checks the member count every minute, and open posts show the latest count within about 30 seconds of that.
 
 ## Posting the goal card
 
@@ -25,7 +25,7 @@ Moderators see a **Post** button next to **Yayy!**. It asks for a title, then po
 
 ## The Join button
 
-Tapping **Join** makes the person a member of the subreddit, using their own account. It only happens when they tap the button, and Reddit may ask for their permission first. If Reddit does not allow it, the button opens the subreddit so they can join there. Everything else in the app works without joining.
+Tapping **Join** makes the person a member of the subreddit, using their own account. It only happens when they tap the button. The count goes up by one straight away, because Reddit's own count can take a few minutes to catch up. Only Reddit's count can complete a goal. If Reddit does not allow it, the button opens the subreddit so they can join there. Everything else in the app works without joining.
 
 The app does not save who tapped the button.
 

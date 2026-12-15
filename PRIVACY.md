@@ -26,7 +26,7 @@ The app has no ads and no analytics, and it does not set cookies.
 
 ## The Join button
 
-If you tap **Join**, the app asks Reddit to add your account to the subreddit. This only happens when you tap the button, and Reddit may ask for your permission first. The app does not keep a record of who tapped it. You can leave the subreddit at any time from its page on Reddit.
+If you tap **Join**, the app asks Reddit to add your account to the subreddit. This only happens when you tap the button. The app does not keep a record of who tapped it. You can leave the subreddit at any time from its page on Reddit.
 
 ## Posting the goal card (moderators only)
 

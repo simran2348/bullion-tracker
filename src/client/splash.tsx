@@ -11,8 +11,11 @@ import { useServerData } from './hooks/useServerData';
 import { useStoredMetal } from './hooks/useStoredMetal';
 import { nextMetalId } from './lib/metals';
 
-/** Matches how often the server refreshes the member count. */
-const COMMUNITY_RELOAD_MS = 60_000;
+/**
+ * The server asks Reddit for the count every minute. Reading the saved copy
+ * twice as often shows a new count within about 30 seconds of that.
+ */
+const COMMUNITY_RELOAD_MS = 30_000;
 
 export const Splash = () => {
   const [page, setPage] = useState<'home' | 'rates'>('home');
@@ -51,6 +54,7 @@ export const Splash = () => {
       metalId={metalId}
       onSwitchMetal={() => chooseMetal(nextMetalId(metalId))}
       onOpenRates={openRates}
+      onCommunityChange={community.replace}
     />
   ) : (
     <LoadScreen

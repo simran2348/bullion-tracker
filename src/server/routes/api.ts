@@ -1,8 +1,18 @@
 import { Hono } from 'hono';
 import { context, media, reddit } from '@devvit/web/server';
-import type { Community, GoalCardPosted, Viewer } from '../../shared/community';
+import type {
+  Community,
+  GoalCardPosted,
+  Joined,
+  Viewer,
+} from '../../shared/community';
 import type { Market } from '../../shared/market';
-import { getCommunity } from '../core/community';
+import {
+  countMembers,
+  getCommunity,
+  recordJoin,
+  refreshCommunity,
+} from '../core/community';
 import { getMarket } from '../core/rates';
 
 type ErrorResponse = {
@@ -66,7 +76,10 @@ api.get('/community', async (c) => {
   }
 });
 
-/** Joins the subreddit as the person who tapped, never on its own. */
+/**
+ * Joins the subreddit as the person who tapped, never on its own. Replies
+ * with the updated member count, or null if only the count could not be read.
+ */
 api.post('/join', async (c) => {
   if (!context.userId) {
     return c.json<ErrorResponse>(
@@ -74,18 +87,28 @@ api.post('/join', async (c) => {
       401
     );
   }
+  // Reddit is slow to count new members, so note the count before joining.
+  const countBefore = await countMembers().catch(() => null);
   try {
     await reddit.subscribeToCurrentSubreddit();
-    return c.json({ status: 'success' });
   } catch (error) {
     // Expected until Reddit approves the app, so keep it to one line.
-    console.error(
-      `Could not join for a user: ${error instanceof Error ? error.message : error}`
-    );
+    console.error(`Could not join for a user: ${describe(error)}`);
     return c.json<ErrorResponse>(
       { status: 'error', message: 'Could not join' },
       502
     );
+  }
+  try {
+    const community =
+      countBefore === null
+        ? await refreshCommunity()
+        : await recordJoin(countBefore);
+    return c.json<Joined>({ community });
+  } catch (error) {
+    // They are in. The count catches up on the next refresh.
+    console.error(`Joined, but could not update the count: ${describe(error)}`);
+    return c.json<Joined>({ community: null });
   }
 });
 
