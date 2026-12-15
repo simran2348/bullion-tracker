@@ -1,8 +1,35 @@
+/** A goal the subreddit reached, and when. */
+export type Milestone = {
+  goal: number;
+  /** Unix seconds. */
+  reachedAt: number;
+};
+
 export type Community = {
   /** Without the r/ in front. */
   name: string;
   members: number;
+  /** The goal being worked towards now. It is always above the last one reached. */
   goal: number;
-  /** Unix seconds when the goal was reached, or null while it is ahead. */
-  reachedAt: number | null;
+  /** The latest goal reached, or null before the first. */
+  reached: Milestone | null;
+};
+
+/** What the post needs to know about the person looking at it. */
+export type Viewer = {
+  /** Moderators can post the goal card to the subreddit. */
+  isModerator: boolean;
+};
+
+export type GoalCardPost = {
+  title: string;
+  /** The card, drawn as a PNG data URL. */
+  image: string;
+};
+
+export type GoalCardPosted = {
+  /** The new post, or the subreddit's newest posts if Reddit has no link yet. */
+  url: string;
+  /** False while Reddit is still building the image post. */
+  isReady: boolean;
 };

@@ -1,6 +1,8 @@
+import type { MetalId } from '../../shared/market';
 import { IngotBuddy } from './IngotBuddy';
 
 type LoadScreenProps = {
+  metalId: MetalId;
   /** What is loading, such as "the rates". */
   what: string;
   hasFailed: boolean;
@@ -10,13 +12,14 @@ type LoadScreenProps = {
 };
 
 export const LoadScreen = ({
+  metalId,
   what,
   hasFailed,
   onRetry,
   other,
 }: LoadScreenProps) => (
   <main
-    data-metal="gold"
+    data-metal={metalId}
     className="flex h-dvh flex-col items-center justify-center gap-3 bg-(--flood) p-4 font-sans text-sm font-bold text-(--ink)"
   >
     <IngotBuddy mood={hasFailed ? 'down' : 'flat'} />

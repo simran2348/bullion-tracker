@@ -33,6 +33,20 @@ const getTicks = (min: number, max: number) => {
   return { ticks, format: tickFormatter(step, max) };
 };
 
+/** Tick label widths at 12px, measured in Reddit Sans. Digits are all one width. */
+const CHAR_WIDTHS: Record<string, number> = {
+  '.': 2.7,
+  ',': 2.9,
+  '₹': 6.2,
+  L: 5.9,
+};
+const DIGIT_WIDTH = 7.8;
+/** The labels end 6px left of the plot. One more pixel keeps them clear. */
+const LABEL_GAP = 7;
+
+const labelWidth = (label: string) =>
+  [...label].reduce((sum, char) => sum + (CHAR_WIDTHS[char] ?? DIGIT_WIDTH), 0);
+
 const nearestIndex = (times: number[], target: number) => {
   const after = times.findIndex((time) => time >= target);
   if (after === -1) return times.length - 1;
@@ -91,13 +105,20 @@ export const TrendChart = ({
   const span = (times[last] ?? 0) - start || 1;
   const min = Math.min(...prices);
   const max = Math.max(...prices);
+  const { ticks, format: formatTick } = getTicks(min, max);
+  // A quiet day needs long labels, such as ₹1.48400L, so the plot moves over.
+  const plotLeft = Math.max(
+    PAD.left,
+    Math.ceil(Math.max(...ticks.map((tick) => labelWidth(formatTick(tick))))) +
+      LABEL_GAP
+  );
 
-  const plotRight = Math.max(PAD.left + 1, width - PAD.right);
+  const plotRight = Math.max(plotLeft + 1, width - PAD.right);
   const plotBottom = Math.max(PAD.top + 1, height - PAD.bottom);
   // Leave a little hill under the lowest point so the line never hits the axis.
   const floor = plotBottom - (plotBottom - PAD.top) * 0.12;
   const xAt = (seconds: number) =>
-    PAD.left + ((seconds - start) / span) * (plotRight - PAD.left);
+    plotLeft + ((seconds - start) / span) * (plotRight - plotLeft);
   const yAt = (price: number) =>
     floor - ((price - min) / (max - min || 1)) * (floor - PAD.top);
 
@@ -106,7 +127,7 @@ export const TrendChart = ({
     y: yAt(price),
   }));
   const hillUnder = (part: Point[]) =>
-    `${toPath(part)}V${plotBottom}H${part[0]?.x ?? PAD.left}Z`;
+    `${toPath(part)}V${plotBottom}H${part[0]?.x ?? plotLeft}Z`;
 
   // Until an end is picked, the span runs to the hovered point or the latest.
   const isPickingEnd = compare !== null && compare.end === null;
@@ -117,7 +138,6 @@ export const TrendChart = ({
     Math.max(spanStart, spanEnd) + 1
   );
   const spanEdges = compare ? [points[spanStart], points[spanEnd]] : [];
-  const { ticks, format: formatTick } = getTicks(min, max);
   const axisEnds = [
     { seconds: start, anchor: 'start' },
     { seconds: start + span, anchor: 'end' },
@@ -162,7 +182,7 @@ export const TrendChart = ({
 
   const indexUnder = (event: MouseEvent<HTMLDivElement>) => {
     const { left } = event.currentTarget.getBoundingClientRect();
-    const ratio = (event.clientX - left - PAD.left) / (plotRight - PAD.left);
+    const ratio = (event.clientX - left - plotLeft) / (plotRight - plotLeft);
     return nearestIndex(times, start + clamp(ratio, 0, 1) * span);
   };
   const pick = (event: MouseEvent<HTMLDivElement>) => {
@@ -217,18 +237,18 @@ export const TrendChart = ({
         {ticks.map((tick) => (
           <g key={tick}>
             <line
-              x1={PAD.left}
+              x1={plotLeft}
               x2={plotRight}
               y1={yAt(tick)}
               y2={yAt(tick)}
               stroke="var(--rule)"
             />
             <text
-              x={PAD.left - 6}
+              x={plotLeft - 6}
               y={yAt(tick)}
               dy="0.35em"
               textAnchor="end"
-              className="fill-(--muted) text-[10px] font-semibold tabular-nums wide:text-[11px]"
+              className="fill-(--muted) text-[12px] font-semibold tabular-nums"
             >
               {formatTick(tick)}
             </text>
@@ -240,7 +260,7 @@ export const TrendChart = ({
             x={xAt(seconds)}
             y={height - 5}
             textAnchor={anchor}
-            className="fill-(--muted) text-[10px] font-semibold wide:text-[11px]"
+            className="fill-(--muted) text-[12px] font-semibold"
           >
             {formatAxisDate(seconds, span)}
           </text>
@@ -301,7 +321,7 @@ export const TrendChart = ({
             {isPickingEnd
               ? `${formatSignedRupees(preview.amount)} (${formatPercent(preview.percent)})`
               : price}
-            <span className="block text-[11px] font-semibold text-(--muted)">
+            <span className="block text-xs font-semibold text-(--muted)">
               {date}
             </span>
           </>

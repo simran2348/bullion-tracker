@@ -1,6 +1,6 @@
 # Privacy Policy for Bullion Tracker
 
-Last updated: 14 December 2026
+Last updated: 15 December 2026
 
 Bullion Tracker is an app for Reddit communities. It shows a subreddit's member goal and gold, silver and platinum rates for India. It is run by Reddit user [u/thelipaguss](https://www.reddit.com/user/thelipaguss/), called "we" below.
 
@@ -8,13 +8,17 @@ Bullion Tracker is an app for Reddit communities. It shows a subreddit's member 
 
 ## What the app uses
 
-| Information                                                              | What it is for                                    | Does the app save it?                          |
-| ------------------------------------------------------------------------ | ------------------------------------------------- | ---------------------------------------------- |
-| Your Reddit user ID, which Reddit passes to the app if you are logged in | To check that you are logged in when you tap Join | No                                             |
-| The subreddit's name and member count                                    | To show progress towards the goal                 | The count is saved, and refreshed every minute |
-| The member goal, and the date it was reached                             | To show the goal and the postcard                 | Yes, but not which moderator set it            |
-| Gold, silver and platinum rates                                          | To show prices and trends                         | Yes                                            |
-| Dates you pick and amounts you type into the calculator                  | To work out the result you see                    | No. They stay on your device                   |
+| Information                                                              | What it is for                                                                            | Does the app save it?                          |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Your Reddit user ID, which Reddit passes to the app if you are logged in | To check that you are logged in when you tap Join, and whether you moderate the subreddit | No                                             |
+| The subreddit's name and member count                                    | To show progress towards the goal                                                         | The count is saved, and refreshed every minute |
+| The member goal, its interval, and the latest goal reached with its date | To show the goal and the postcard                                                         | Yes, but not which moderator set them          |
+| Gold, silver and platinum rates                                          | To show prices and trends                                                                 | Yes                                            |
+| Dates you pick and amounts you type into the calculator                  | To work out the result you see                                                            | No. They stay on your device                   |
+| Your choice of gold, silver or platinum colours                          | To show the post in the colours you picked                                                | Only on your device, in your browser's storage |
+| Whether you tapped Yayy! on the latest postcard                          | To stop showing you that postcard                                                         | Only on your device, in your browser's storage |
+
+To decide whether to show the Post button, the app asks Reddit whether you moderate the subreddit. It does not save the answer.
 
 Reddit may pass the app other basic details about your account, such as your username. The app does not use or save them.
 
@@ -23,6 +27,10 @@ The app has no ads and no analytics, and it does not set cookies.
 ## The Join button
 
 If you tap **Join**, the app asks Reddit to add your account to the subreddit. This only happens when you tap the button, and Reddit may ask for your permission first. The app does not keep a record of who tapped it. You can leave the subreddit at any time from its page on Reddit.
+
+## Posting the goal card (moderators only)
+
+If a moderator taps **Post**, their device draws the postcard as an image. The app sends it to Reddit with the title they typed, and Reddit posts it in the subreddit from their account. The image shows only the subreddit's name, its member count and the date the goal was reached. The app does not keep the image or the title. The post is an ordinary Reddit post, which the moderator can edit or delete like any other.
 
 ## Other services
 

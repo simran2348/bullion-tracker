@@ -1,3 +1,4 @@
+import { METAL_IDS } from '../../shared/market';
 import type { MetalId } from '../../shared/market';
 
 export type Purity = {
@@ -61,3 +62,7 @@ export const METALS: Record<MetalId, MetalInfo> = {
     ],
   },
 };
+
+/** The metal after this one, going round gold, silver and platinum. */
+export const nextMetalId = (metalId: MetalId): MetalId =>
+  METAL_IDS[(METAL_IDS.indexOf(metalId) + 1) % METAL_IDS.length] ?? 'gold';

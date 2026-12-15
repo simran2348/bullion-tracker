@@ -1,6 +1,6 @@
 # Terms and Conditions for Bullion Tracker
 
-Last updated: 14 December 2026
+Last updated: 15 December 2026
 
 These terms cover your use of Bullion Tracker, an app for Reddit communities. It is run by Reddit user [u/thelipaguss](https://www.reddit.com/user/thelipaguss/), called "we" below. By using the app, or installing it in a subreddit, you agree to these terms. If you do not agree, please do not use it.
 
@@ -11,6 +11,7 @@ The app is independent. Reddit and the India Bullion and Jewellers Association (
 The app adds a post to a subreddit that shows:
 
 - how many members the subreddit has, and how close it is to its goal
+- a postcard when a goal is reached, which moderators can post in the subreddit as an image
 - gold, silver and platinum rates for India, with price trends and a calculator
 
 It is free to use. It does not sell metal, take payments or connect you with sellers.
@@ -33,7 +34,9 @@ The **Join** button adds your own Reddit account to the subreddit. It only works
 
 ## For moderators
 
-You choose the member goal and decide whether to keep the app's posts. You can remove the posts or uninstall the app at any time.
+You choose the member goal and how much it goes up each time it is reached, and decide whether to keep the app's posts. You can remove the posts or uninstall the app at any time.
+
+If you post the goal card, it is posted from your account with the title you choose. Like any post you make, it is yours and is covered by Reddit's rules.
 
 ## Using the app fairly
 

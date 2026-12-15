@@ -23,7 +23,7 @@ export const RateCards = ({
         onClick={() => onSelect(purity.label)}
         className="group min-w-0 flex-1 cursor-pointer rounded-xl bg-(--surface) px-3 py-1.5 text-left outline-offset-2 outline-(--ink) transition-colors focus-visible:outline-2 aria-pressed:bg-(--ink) aria-pressed:text-(--flood)"
       >
-        <span className="block text-[11px] font-semibold wide:text-xs">
+        <span className="block text-xs font-semibold">
           {purity.label}{' '}
           <span className="text-(--muted) group-aria-pressed:text-inherit">
             {purity.hallmark}

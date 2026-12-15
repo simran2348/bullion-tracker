@@ -17,10 +17,16 @@
   --up: #d93900;
   --down: #5a4be0;
   --flat: #57606a;
+  /* The same moods as text, for badges without a pill behind them. */
+  --up-ink: #c23200;
+  --down-ink: #5143d6;
+  --flat-ink: #57606a;
   --outline: #1d1600;
   --limb: var(--outline);
   --muted: color-mix(in oklab, var(--ink) 76%, var(--flood));
   --rule: color-mix(in oklab, var(--ink) 16%, transparent);
+  /* Dotted lines need more ink than solid ones to read as clearly. */
+  --dots: color-mix(in oklab, var(--ink) 34%, transparent);
 }
 [data-metal='gold'] {
   --flood: #ffc42e;
@@ -53,6 +59,9 @@
 @media (prefers-color-scheme: dark) {
   [data-metal] {
     --limb: var(--line);
+    --up-ink: #ff8c61;
+    --down-ink: #b3abff;
+    --flat-ink: #aab3bc;
   }
   [data-metal='gold'] {
     --flood: #231a05;
@@ -122,6 +131,15 @@ body {
     transform: scale(1.7);
   }
 }
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+.animate-rise {
+  animation: rise 380ms cubic-bezier(0.3, 1.25, 0.6, 1) both;
+}
 .animate-postcard {
   animation: postcard 420ms ease-out;
 }
@@ -134,6 +152,89 @@ body {
     linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px)
       no-repeat,
     radial-gradient(circle 3px, #0000 98%, #000) -6px -6px / 12px 12px;
+}
+/*
+ * The member count rolls like an odometer. Each class rests where its
+ * animation ends, so without motion the new digit simply replaces the old.
+ */
+@keyframes roll-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes roll-up-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes roll-down {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes roll-down-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+.animate-roll-in-up,
+.animate-roll-out-up,
+.animate-roll-in-down,
+.animate-roll-out-down {
+  animation-duration: 600ms;
+  animation-timing-function: cubic-bezier(0.3, 1.25, 0.6, 1);
+}
+.animate-roll-in-up {
+  animation-name: roll-up;
+}
+.animate-roll-out-up {
+  animation-name: roll-up-out;
+  transform: translateY(-100%);
+}
+.animate-roll-in-down {
+  animation-name: roll-down;
+}
+.animate-roll-out-down {
+  animation-name: roll-down-out;
+  transform: translateY(100%);
+}
+
+/* The rates ticker moves one lap, then starts again from an identical lap. */
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-ticker {
+  animation: ticker 22s linear infinite;
+}
+/* A mouse resting on the ticker holds it still. Presses are handled in React. */
+@media (hover: hover) {
+  .ticker-fade:hover .animate-ticker {
+    animation-play-state: paused;
+  }
+}
+/* Rates fade in on the right and out on the left. */
+.ticker-fade {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent
+  );
 }
 .animate-hop {
   animation: hop 480ms ease-out;

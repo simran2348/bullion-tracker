@@ -3,24 +3,41 @@ import type { UiResponse } from '@devvit/web/shared';
 import { refreshCommunity, setGoal } from '../core/community';
 
 type MemberGoalValues = {
-  goal?: number;
+  goal?: number | null;
+  step?: number | null;
 };
 
 export const forms = new Hono();
 
+const count = new Intl.NumberFormat('en-IN');
+
+const isWholeNumber = (value: unknown): value is number =>
+  Number.isSafeInteger(value) && typeof value === 'number' && value >= 1;
+
 forms.post('/member-goal', async (c) => {
   try {
-    const { goal } = await c.req.json<MemberGoalValues>();
+    const { goal, step } = await c.req.json<MemberGoalValues>();
     const { members } = await refreshCommunity();
-    if (!Number.isSafeInteger(goal) || goal === undefined || goal <= members) {
+    if (!isWholeNumber(goal) || goal <= members) {
       return c.json<UiResponse>({
-        showToast: `Pick a whole number above ${members}, your current member count.`,
+        showToast: `Pick a whole number above ${count.format(members)}, your current member count.`,
       });
     }
-    await setGoal(goal);
+    // Left empty, or 0, the app picks the next round number each time.
+    const hasStep = step !== undefined && step !== null && step !== 0;
+    if (hasStep && !isWholeNumber(step)) {
+      return c.json<UiResponse>({
+        showToast:
+          'Use a whole number for the interval, such as 500, or leave it empty.',
+      });
+    }
+    await setGoal(goal, hasStep ? step : null);
+    const then = hasStep
+      ? `, then every ${count.format(step)} more`
+      : ', then the next round number';
     return c.json<UiResponse>({
       showToast: {
-        text: `New goal: ${goal} members. Refresh the post to see it.`,
+        text: `New goal: ${count.format(goal)} members${then}. Refresh the post to see it.`,
         appearance: 'success',
       },
     });

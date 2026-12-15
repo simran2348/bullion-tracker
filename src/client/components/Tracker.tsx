@@ -42,11 +42,18 @@ const VIEW_OPTIONS: readonly { id: ViewId; label: string }[] = [
 
 type TrackerProps = {
   market: Market;
+  /** Shared with the home page, so the colours stay the same between them. */
+  metalId: MetalId;
+  onMetalChange: (metalId: MetalId) => void;
   onHome: () => void;
 };
 
-export const Tracker = ({ market, onHome }: TrackerProps) => {
-  const [metalId, setMetalId] = useState<MetalId>('gold');
+export const Tracker = ({
+  market,
+  metalId,
+  onMetalChange,
+  onHome,
+}: TrackerProps) => {
   const [purityLabel, setPurityLabel] = useState('24K');
   const [range, setRange] = useState<RangeId>('1M');
   /** Set while comparing two dates, which replaces the preset range. */
@@ -144,7 +151,7 @@ export const Tracker = ({ market, onHome }: TrackerProps) => {
               size="lg"
               options={METAL_OPTIONS}
               value={metalId}
-              onChange={setMetalId}
+              onChange={onMetalChange}
             />
           </div>
         </nav>
@@ -215,7 +222,7 @@ export const Tracker = ({ market, onHome }: TrackerProps) => {
             onChange={setView}
           />
         </div>
-        <footer className="flex items-center justify-between gap-2 text-[10px] font-semibold text-(--muted) wide:text-[11px]">
+        <footer className="flex items-center justify-between gap-2 text-xs leading-tight font-semibold text-(--muted)">
           <p>
             <span className="block">
               {purity.isDerived

@@ -8,12 +8,16 @@ import { Home } from './components/Home';
 import { LoadScreen } from './components/LoadScreen';
 import { Tracker } from './components/Tracker';
 import { useServerData } from './hooks/useServerData';
+import { useStoredMetal } from './hooks/useStoredMetal';
+import { nextMetalId } from './lib/metals';
 
 /** Matches how often the server refreshes the member count. */
 const COMMUNITY_RELOAD_MS = 60_000;
 
 export const Splash = () => {
   const [page, setPage] = useState<'home' | 'rates'>('home');
+  // One metal colours the whole post, on both pages.
+  const { metalId, chooseMetal } = useStoredMetal();
   const community = useServerData<Community>(
     '/api/community',
     COMMUNITY_RELOAD_MS
@@ -24,9 +28,15 @@ export const Splash = () => {
 
   if (page === 'rates') {
     return market.data ? (
-      <Tracker market={market.data} onHome={openHome} />
+      <Tracker
+        market={market.data}
+        metalId={metalId}
+        onMetalChange={chooseMetal}
+        onHome={openHome}
+      />
     ) : (
       <LoadScreen
+        metalId={metalId}
         what="the rates"
         hasFailed={market.hasFailed}
         onRetry={market.retry}
@@ -38,10 +48,13 @@ export const Splash = () => {
     <Home
       community={community.data}
       market={market.data}
+      metalId={metalId}
+      onSwitchMetal={() => chooseMetal(nextMetalId(metalId))}
       onOpenRates={openRates}
     />
   ) : (
     <LoadScreen
+      metalId={metalId}
       what="the member count"
       hasFailed={community.hasFailed}
       onRetry={community.retry}

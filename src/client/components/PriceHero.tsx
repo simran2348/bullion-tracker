@@ -26,7 +26,7 @@ export const PriceHero = ({
       <p className="text-[30px] leading-[1.2] font-black tracking-[-0.03em] wide:text-[34px]">
         {value}
       </p>
-      <div className="flex flex-col items-end gap-0.5 text-[11px] font-semibold wide:text-xs">
+      <div className="flex flex-col items-end gap-0.5 text-xs font-semibold">
         <ChangeBadge {...change} />
         <p className="whitespace-nowrap">{detail}</p>
       </div>

@@ -1,14 +1,37 @@
+import type { MetalId } from '../../shared/market';
+import { useSize } from '../hooks/useSize';
 import { formatCount } from '../lib/format';
+import { METALS, nextMetalId } from '../lib/metals';
 import { IngotBuddy } from './IngotBuddy';
+
+/** The bar's border, and the line between its filled and empty parts. */
+const LINE = 2.5;
+/** The curve inside each rounded end: the bar's 12px corners, less the border. */
+const INNER_RADIUS = 12 - LINE;
 
 type GoalBarProps = {
   members: number;
   goal: number;
+  metalId: MetalId;
+  onSwitchMetal: () => void;
 };
 
 /** Progress towards the goal, with the ingot walking along the top. */
-export const GoalBar = ({ members, goal }: GoalBarProps) => {
+export const GoalBar = ({
+  members,
+  goal,
+  metalId,
+  onSwitchMetal,
+}: GoalBarProps) => {
   const percent = Math.min(100, (members / goal) * 100);
+  const { ref: barRef, width } = useSize<HTMLDivElement>();
+  const inside = width - LINE * 2;
+  const fillEnd = (inside * percent) / 100;
+  // A straight line in a rounded end gets cut short by the curve, and merges
+  // into the border. So it shows only where it has its full height.
+  const hasLine =
+    width === 0 ||
+    (fillEnd - LINE >= INNER_RADIUS && fillEnd <= inside - INNER_RADIUS);
   return (
     <div className="w-full">
       <div className="relative h-18">
@@ -17,14 +40,21 @@ export const GoalBar = ({ members, goal }: GoalBarProps) => {
           style={{ left: `clamp(38px, ${percent}%, 100% - 38px)` }}
           className="absolute bottom-0 -translate-x-1/2 transition-[left] duration-700"
         >
-          <div className="origin-bottom scale-150">
-            <div className="animate-hop">
+          {/* Tapping him turns the post to the next metal, and he hops again. */}
+          <button
+            type="button"
+            aria-label={`Change the colours to ${METALS[nextMetalId(metalId)].name.toLowerCase()}`}
+            onClick={onSwitchMetal}
+            className="block origin-bottom scale-150 cursor-pointer rounded-lg outline-offset-2 outline-(--ink) focus-visible:outline-2"
+          >
+            <div key={metalId} className="animate-hop">
               <IngotBuddy mood="up" />
             </div>
-          </div>
+          </button>
         </div>
       </div>
       <div
+        ref={barRef}
         role="progressbar"
         aria-label="Members towards the goal"
         aria-valuemin={0}
@@ -34,8 +64,13 @@ export const GoalBar = ({ members, goal }: GoalBarProps) => {
       >
         {percent > 0 && (
           <div
-            style={{ width: `${percent}%` }}
-            className="h-full border-t-6 border-r-[2.5px] border-t-(--ingot-top) border-r-(--ink) bg-(--ingot) transition-[width] duration-700"
+            style={{
+              width: `${percent}%`,
+              borderRightWidth: hasLine ? LINE : 0,
+            }}
+            // The highlight is an inset shadow, not a border, so the line keeps
+            // its full width up to the top instead of being cut at an angle.
+            className="h-full border-r-(--ink) bg-(--ingot) shadow-[inset_0_6px_0_var(--ingot-top)] transition-[width] duration-700"
           />
         )}
       </div>

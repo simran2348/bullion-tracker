@@ -1,7 +1,11 @@
 import { context, reddit, redis } from '@devvit/web/server';
-import type { Community } from '../../shared/community';
+import type { Community, Milestone } from '../../shared/community';
 
-/** A hash of members, goal and reachedAt. There is one goal per subreddit. */
+/**
+ * A hash of members, goal, step, reachedGoal and reachedAt. There is one goal
+ * per subreddit, and one latest milestone. Step is the interval moderators
+ * chose between goals, if any.
+ */
 const KEY = 'community';
 
 const FIRST_GOAL = 10;
@@ -15,9 +19,29 @@ export const suggestGoal = (members: number) => {
   return step * power;
 };
 
+const toMilestone = (saved: Record<string, string>): Milestone | null =>
+  saved.reachedGoal && saved.reachedAt
+    ? { goal: Number(saved.reachedGoal), reachedAt: Number(saved.reachedAt) }
+    : null;
+
 /**
- * Saves the latest member count, and the moment it first reaches the goal.
- * Later dips below the goal do not undo that.
+ * What to aim for once a goal is reached: the goal plus the moderators'
+ * interval, or else the next round number. If the count jumped past several
+ * steps at once, it skips to the first one still ahead.
+ */
+export const goalAfter = (
+  reachedGoal: number,
+  members: number,
+  step: number
+) => {
+  if (!step) return suggestGoal(members);
+  const steps = Math.max(1, Math.floor((members - reachedGoal) / step) + 1);
+  return reachedGoal + steps * step;
+};
+
+/**
+ * Saves the latest member count. When it reaches the goal, that becomes the
+ * latest milestone and the next goal takes over straight away.
  */
 export const refreshCommunity = async (): Promise<Community> => {
   const [subreddit, saved] = await Promise.all([
@@ -25,38 +49,51 @@ export const refreshCommunity = async (): Promise<Community> => {
     redis.hGetAll(KEY),
   ]);
   const members = subreddit.numberOfSubscribers;
-  const goal = Number(saved.goal ?? suggestGoal(members));
-  const isNewlyReached = !saved.reachedAt && members >= goal;
-  const reachedAt = isNewlyReached
-    ? String(Math.floor(Date.now() / 1000))
-    : saved.reachedAt;
+  const target = Number(saved.goal ?? suggestGoal(members));
+  const isReached = members >= target;
+  const reached = isReached
+    ? { goal: target, reachedAt: Math.floor(Date.now() / 1000) }
+    : toMilestone(saved);
+  const goal = isReached
+    ? goalAfter(target, members, Number(saved.step ?? 0))
+    : target;
   await redis.hSet(KEY, {
     members: String(members),
     goal: String(goal),
-    ...(reachedAt && { reachedAt }),
+    ...(reached && {
+      reachedGoal: String(reached.goal),
+      reachedAt: String(reached.reachedAt),
+    }),
   });
-  return {
-    name: subreddit.name,
-    members,
-    goal,
-    reachedAt: reachedAt ? Number(reachedAt) : null,
-  };
+  return { name: subreddit.name, members, goal, reached };
 };
 
 /** The last saved count. Only a brand new install has to ask Reddit for it. */
 export const getCommunity = async (): Promise<Community> => {
-  const { members, goal, reachedAt } = await redis.hGetAll(KEY);
-  if (!members || !goal) return refreshCommunity();
+  const saved = await redis.hGetAll(KEY);
+  if (!saved.members || !saved.goal) return refreshCommunity();
   return {
     name: context.subredditName,
-    members: Number(members),
-    goal: Number(goal),
-    reachedAt: reachedAt ? Number(reachedAt) : null,
+    members: Number(saved.members),
+    goal: Number(saved.goal),
+    reached: toMilestone(saved),
   };
 };
 
-/** Starts over with a new goal, which clears the old celebration. */
-export const setGoal = async (goal: number) => {
-  await redis.hDel(KEY, ['reachedAt']);
-  await redis.hSet(KEY, { goal: String(goal) });
+/** The interval between goals, or null if the app picks round numbers. */
+export const getGoalStep = async () => {
+  const step = await redis.hGet(KEY, 'step');
+  return step ? Number(step) : null;
+};
+
+/**
+ * Changes the goal being worked towards, and the interval to the ones after
+ * it. The last milestone stays.
+ */
+export const setGoal = async (goal: number, step: number | null) => {
+  await redis.hSet(KEY, {
+    goal: String(goal),
+    ...(step && { step: String(step) }),
+  });
+  if (!step) await redis.hDel(KEY, ['step']);
 };

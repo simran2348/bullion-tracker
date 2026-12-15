@@ -26,7 +26,7 @@ export const Disclaimer = () => {
         type="button"
         aria-haspopup="dialog"
         onClick={() => dialogRef.current?.showModal()}
-        className="relative flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-(--rule) pr-2.5 pl-2 text-[11px] font-bold text-(--ink) outline-offset-2 outline-(--ink) before:absolute before:inset-x-0 before:-inset-y-1.5 focus-visible:outline-2 wide:text-xs"
+        className="relative flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-(--rule) pr-2.5 pl-2 text-xs font-bold text-(--ink) outline-offset-2 outline-(--ink) before:absolute before:inset-x-0 before:-inset-y-1.5 focus-visible:outline-2"
       >
         <InfoIcon />
         Disclaimer

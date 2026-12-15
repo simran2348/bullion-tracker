@@ -1,50 +1,103 @@
+import { useState } from 'react';
 import type { Community } from '../../shared/community';
-import type { Market } from '../../shared/market';
+import type { Market, MetalId } from '../../shared/market';
+import { useCelebration } from '../hooks/useCelebration';
+import { CONFETTI_MS, throwConfetti } from '../lib/confetti';
+import type { Burst } from '../lib/confetti';
 import { formatCount } from '../lib/format';
+import { toGoalCardText } from '../lib/goalCardImage';
+import { Celebration } from './Celebration';
+import { Confetti } from './Confetti';
 import { GoalBar } from './GoalBar';
-import { GoalPostcard } from './GoalPostcard';
 import { JoinButton } from './JoinButton';
-import { RatesTeaser } from './RatesTeaser';
+import { RatesTicker } from './RatesTicker';
+import { RollingNumber } from './RollingNumber';
 
 const GoalProgress = ({
   community: { name, members, goal },
+  metalId,
+  onSwitchMetal,
+  isEntering,
 }: {
   community: Community;
+  metalId: MetalId;
+  onSwitchMetal: () => void;
+  /** Rises into place after Yayy puts the goal card away. */
+  isEntering: boolean;
 }) => (
-  <section className="flex min-h-0 w-full flex-1 flex-col items-center justify-center text-center">
+  <section
+    className={`flex min-h-0 w-full flex-1 flex-col items-center justify-center text-center ${isEntering ? 'animate-rise' : ''}`}
+  >
     <h1 className="text-sm font-bold wrap-anywhere">r/{name}</h1>
-    <p className="text-[56px] leading-[1.05] font-black tracking-[-0.03em] wide:text-[64px]">
-      {formatCount(members)}
+    <p className="text-[56px] leading-[1.05] font-black tracking-[-0.03em] tabular-nums wide:text-[64px]">
+      <RollingNumber value={members} format={formatCount} />
     </p>
     <p className="pb-5 text-sm font-semibold text-(--muted)">
       of {formatCount(goal)} members
     </p>
-    <GoalBar members={members} goal={goal} />
+    <GoalBar
+      members={members}
+      goal={goal}
+      metalId={metalId}
+      onSwitchMetal={onSwitchMetal}
+    />
   </section>
 );
 
 type HomeProps = {
   community: Community;
   market: Market | null;
+  metalId: MetalId;
+  /** Tapping the ingot moves the colours on to the next metal. */
+  onSwitchMetal: () => void;
   onOpenRates: () => void;
 };
 
-/** The first thing people see: the member goal, with the rates one tap away. */
-export const Home = ({ community, market, onOpenRates }: HomeProps) => (
-  <main
-    data-metal="gold"
-    className="flex h-dvh justify-center bg-(--flood) font-sans text-(--ink)"
-  >
-    <div className="flex max-h-[600px] w-full max-w-[460px] flex-col gap-3 p-4">
-      {community.reachedAt === null ? (
-        <GoalProgress community={community} />
-      ) : (
-        <div className="flex min-h-0 flex-1 items-center justify-center">
-          <GoalPostcard community={community} reachedAt={community.reachedAt} />
-        </div>
-      )}
-      <JoinButton name={community.name} />
-      <RatesTeaser market={market} onOpen={onOpenRates} />
-    </div>
-  </main>
-);
+/** The first thing people see: the member goal, with today's rates below. */
+export const Home = ({
+  community,
+  market,
+  metalId,
+  onSwitchMetal,
+  onOpenRates,
+}: HomeProps) => {
+  const { isCelebrating, finish } = useCelebration(community.reached);
+  const [hasSaidYay, setHasSaidYay] = useState(false);
+  const [burst, setBurst] = useState<Burst | null>(null);
+
+  const yay = (x: number, y: number) => {
+    finish();
+    setHasSaidYay(true);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setBurst(throwConfetti(x, y));
+    setTimeout(() => setBurst(null), CONFETTI_MS);
+  };
+
+  return (
+    <main
+      data-metal={metalId}
+      className="flex h-dvh justify-center bg-(--flood) font-sans text-(--ink) transition-colors duration-300"
+    >
+      <div className="flex max-h-[600px] w-full max-w-[460px] flex-col gap-3 p-4">
+        {community.reached && isCelebrating ? (
+          <Celebration
+            card={toGoalCardText(community, community.reached)}
+            metalId={metalId}
+            onSwitchMetal={onSwitchMetal}
+            onYay={yay}
+          />
+        ) : (
+          <GoalProgress
+            community={community}
+            metalId={metalId}
+            onSwitchMetal={onSwitchMetal}
+            isEntering={hasSaidYay}
+          />
+        )}
+        <JoinButton name={community.name} />
+        <RatesTicker market={market} onOpen={onOpenRates} />
+      </div>
+      {burst && <Confetti burst={burst} />}
+    </main>
+  );
+};

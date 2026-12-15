@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import { context, reddit } from '@devvit/web/server';
-import type { Community } from '../../shared/community';
+import { context, media, reddit } from '@devvit/web/server';
+import type { Community, GoalCardPosted, Viewer } from '../../shared/community';
 import type { Market } from '../../shared/market';
 import { getCommunity } from '../core/community';
 import { getMarket } from '../core/rates';
@@ -8,6 +8,35 @@ import { getMarket } from '../core/rates';
 type ErrorResponse = {
   status: 'error';
   message: string;
+};
+
+const PNG_PREFIX = 'data:image/png;base64,';
+/** About 6 MB of PNG. The card is drawn at about a tenth of that. */
+const MAX_IMAGE_LENGTH = 8_000_000;
+/** Reddit's limit for a post title. */
+const MAX_TITLE_LENGTH = 300;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const describe = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+
+/**
+ * Reddit builds image posts in the background and has no post ID for them at
+ * first, so its library throws this. The post is still on its way.
+ */
+const isBuildingPost = (error: unknown) =>
+  describe(error).includes('being created asynchronously');
+
+/** Logged-out visitors are never moderators. */
+const isModerator = async () => {
+  if (!context.userId) return false;
+  const user = await reddit.getCurrentUser();
+  const permissions = await user?.getModPermissionsForSubreddit(
+    context.subredditName
+  );
+  return (permissions?.length ?? 0) > 0;
 };
 
 export const api = new Hono();
@@ -55,6 +84,81 @@ api.post('/join', async (c) => {
     );
     return c.json<ErrorResponse>(
       { status: 'error', message: 'Could not join' },
+      502
+    );
+  }
+});
+
+/** Asked only while the goal card is showing, to decide on the Post button. */
+api.get('/viewer', async (c) => {
+  try {
+    return c.json<Viewer>({ isModerator: await isModerator() });
+  } catch (error) {
+    console.error(`Could not check for a moderator: ${describe(error)}`);
+    return c.json<Viewer>({ isModerator: false });
+  }
+});
+
+/**
+ * Posts the goal card as an image, from the moderator's own account, with the
+ * title they chose. Anyone can call /api/ routes, so this checks again.
+ */
+api.post('/goal-card', async (c) => {
+  try {
+    if (!(await isModerator())) {
+      return c.json<ErrorResponse>(
+        { status: 'error', message: 'Only moderators can post the card' },
+        403
+      );
+    }
+    const body: unknown = await c.req.json().catch(() => null);
+    const title =
+      isRecord(body) && typeof body.title === 'string' ? body.title.trim() : '';
+    const image =
+      isRecord(body) && typeof body.image === 'string' ? body.image : '';
+    if (!title || title.length > MAX_TITLE_LENGTH) {
+      return c.json<ErrorResponse>(
+        { status: 'error', message: 'The title needs 1 to 300 characters' },
+        400
+      );
+    }
+    if (!image.startsWith(PNG_PREFIX) || image.length > MAX_IMAGE_LENGTH) {
+      return c.json<ErrorResponse>(
+        { status: 'error', message: 'The card image is not a PNG' },
+        400
+      );
+    }
+    const { reached } = await getCommunity();
+    if (!reached) {
+      return c.json<ErrorResponse>(
+        { status: 'error', message: 'No goal has been reached yet' },
+        409
+      );
+    }
+    const { mediaUrl } = await media.upload({ url: image, type: 'image' });
+    try {
+      const post = await reddit.submitPost({
+        subredditName: context.subredditName,
+        title,
+        kind: 'image',
+        imageUrls: [mediaUrl],
+        runAs: 'USER',
+      });
+      return c.json<GoalCardPosted>({
+        url: `https://www.reddit.com${post.permalink}`,
+        isReady: true,
+      });
+    } catch (error) {
+      if (!isBuildingPost(error)) throw error;
+      return c.json<GoalCardPosted>({
+        url: `https://www.reddit.com/r/${context.subredditName}/new/`,
+        isReady: false,
+      });
+    }
+  } catch (error) {
+    console.error(`Could not post the goal card: ${describe(error)}`);
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Could not post the card' },
       502
     );
   }

@@ -1,10 +1,10 @@
 import { formatPercent } from '../lib/format';
 import type { Mood } from '../lib/trend';
 
-const MOOD_STYLE: Record<Mood, { className: string; label: string }> = {
-  up: { className: 'bg-(--up)', label: 'Up' },
-  down: { className: 'bg-(--down)', label: 'Down' },
-  flat: { className: 'bg-(--flat)', label: 'Flat at' },
+const MOOD_STYLE: Record<Mood, { pill: string; ink: string; label: string }> = {
+  up: { pill: 'bg-(--up)', ink: 'text-(--up-ink)', label: 'Up' },
+  down: { pill: 'bg-(--down)', ink: 'text-(--down-ink)', label: 'Down' },
+  flat: { pill: 'bg-(--flat)', ink: 'text-(--flat-ink)', label: 'Flat at' },
 };
 
 /** Reddit's vote arrow. It points down for a fall and lies flat for neither. */
@@ -24,17 +24,22 @@ const VoteArrow = ({ mood }: { mood: Mood }) => (
   </svg>
 );
 
+type ChangeBadgeProps = {
+  percent: number;
+  mood: Mood;
+  /** Coloured text with no pill behind it, for tight spots like the ticker. */
+  isPlain?: boolean;
+};
+
 export const ChangeBadge = ({
   percent,
   mood,
-}: {
-  percent: number;
-  mood: Mood;
-}) => {
-  const { className, label } = MOOD_STYLE[mood];
+  isPlain = false,
+}: ChangeBadgeProps) => {
+  const { pill, ink, label } = MOOD_STYLE[mood];
   return (
     <span
-      className={`flex h-5.5 items-center gap-1 rounded-full pr-2.5 pl-2 text-xs font-bold text-white ${className}`}
+      className={`flex h-5.5 items-center gap-1 text-xs font-bold ${isPlain ? ink : `rounded-full pr-2.5 pl-2 text-white ${pill}`}`}
     >
       <VoteArrow mood={mood} />
       <span className="sr-only">{label}</span>
