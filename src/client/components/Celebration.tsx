@@ -10,14 +10,21 @@ import { GoalPostcard } from './GoalPostcard';
 const BUTTON =
   'flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl text-[15px] font-bold outline-offset-2 outline-(--ink) focus-visible:outline-2';
 
+/**
+ * Shows until any moderator has posted the card. Whoever posted it keeps
+ * View post here until the post reloads.
+ */
 const PostButton = ({
   card,
   cardRef,
+  isPosted,
 }: {
   card: GoalCardText;
   cardRef: RefObject<HTMLElement | null>;
+  isPosted: boolean;
 }) => {
   const { status, label, post } = usePostCard(card, cardRef);
+  if (status === 'taken' || (isPosted && status === 'idle')) return null;
   return (
     <button
       type="button"
@@ -32,6 +39,8 @@ const PostButton = ({
 
 type CelebrationProps = {
   card: GoalCardText;
+  /** A moderator has already posted the card, so nobody gets Post. */
+  isPosted: boolean;
   metalId: MetalId;
   onSwitchMetal: () => void;
   /** Gets where Yayy was tapped, for the confetti to fly from. */
@@ -40,10 +49,11 @@ type CelebrationProps = {
 
 /**
  * The goal card with Yayy, which puts it away. Moderators also get Post, to
- * share the card in the subreddit as an image.
+ * share the card in the subreddit as an image, until one of them has.
  */
 export const Celebration = ({
   card,
+  isPosted,
   metalId,
   onSwitchMetal,
   onYay,
@@ -73,7 +83,7 @@ export const Celebration = ({
           Yayy! <span aria-hidden="true">🎉</span>
         </button>
         {viewer.data?.isModerator && (
-          <PostButton card={card} cardRef={cardRef} />
+          <PostButton card={card} cardRef={cardRef} isPosted={isPosted} />
         )}
       </div>
     </section>

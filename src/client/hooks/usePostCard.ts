@@ -8,11 +8,14 @@ import type { GoalCardText } from '../lib/goalCardImage';
 type PostStatus =
   | { status: 'idle' }
   | { status: 'posting' }
+  /** Another moderator posted it, or is posting it right now. */
+  | { status: 'taken' }
   | { status: 'posted'; url: string; isReady: boolean };
 
 const POST_LABELS = {
   idle: 'Post',
   posting: 'Posting…',
+  taken: 'Post',
   posted: 'View post',
 };
 
@@ -90,7 +93,7 @@ export const usePostCard = (
       });
       if (!response.ok) {
         showToast(await readMessage(response));
-        setState({ status: 'idle' });
+        setState({ status: response.status === 409 ? 'taken' : 'idle' });
         return;
       }
       const posted: GoalCardPosted = await response.json();

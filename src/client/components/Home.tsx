@@ -85,6 +85,7 @@ export const Home = ({
         {community.reached && isCelebrating ? (
           <Celebration
             card={toGoalCardText(community, community.reached)}
+            isPosted={community.reached.isPosted}
             metalId={metalId}
             onSwitchMetal={onSwitchMetal}
             onYay={yay}

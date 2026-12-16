@@ -1,9 +1,14 @@
 import { context, reddit, redis } from '@devvit/web/server';
 import type { Community, Milestone } from '../../shared/community';
 
+/** Which moderator post of the goal card is under way, per milestone. */
+const CARD_KEY = 'goal-card';
+/** A claim older than this is from a post that never finished. */
+const CARD_CLAIM_SECONDS = 2 * 60;
+
 /**
- * A hash of members, goal, step, reachedGoal, reachedAt, joinedCount and
- * joinedUntil. There is one goal per subreddit, and one latest milestone. Step
+ * A hash of members, goal, step, reachedGoal, reachedAt, joinedCount,
+ * joinedUntil and postedFor. There is one goal per subreddit, and one latest milestone. Step
  * is the interval moderators chose between goals, if any. The joined fields
  * hold the count after joins through the app, until Reddit's count catches up.
  */
@@ -33,7 +38,11 @@ export const suggestGoal = (members: number) => {
 
 const toMilestone = (saved: Record<string, string>): Milestone | null =>
   saved.reachedGoal && saved.reachedAt
-    ? { goal: Number(saved.reachedGoal), reachedAt: Number(saved.reachedAt) }
+    ? {
+        goal: Number(saved.reachedGoal),
+        reachedAt: Number(saved.reachedAt),
+        isPosted: saved.postedFor === saved.reachedAt,
+      }
     : null;
 
 /**
@@ -69,7 +78,7 @@ const refresh = async () => {
   const target = Number(saved.goal ?? suggestGoal(counted));
   const isReached = counted >= target;
   const reached = isReached
-    ? { goal: target, reachedAt: nowSeconds() }
+    ? { goal: target, reachedAt: nowSeconds(), isPosted: false }
     : toMilestone(saved);
   const goal = isReached
     ? goalAfter(target, members, Number(saved.step ?? 0))
@@ -138,4 +147,37 @@ export const setGoal = async (goal: number, step: number | null) => {
     ...(step && { step: String(step) }),
   });
   if (!step) await redis.hDel(KEY, ['step']);
+};
+
+export type CardClaim = 'claimed' | 'posting' | 'posted';
+
+/**
+ * Lets one moderator at a time post the card for a milestone, and only until
+ * it is posted. Two moderators tapping Post together get one post.
+ */
+export const claimCardPost = async ({
+  reachedAt,
+  isPosted,
+}: Milestone): Promise<CardClaim> => {
+  if (isPosted) return 'posted';
+  const field = String(reachedAt);
+  const claim = `posting:${nowSeconds()}`;
+  if (await redis.hSetNX(CARD_KEY, field, claim)) return 'claimed';
+  const current = await redis.hGet(CARD_KEY, field);
+  if (current === 'posted') return 'posted';
+  const startedAt = Number(current?.split(':')[1] ?? 0);
+  if (nowSeconds() - startedAt < CARD_CLAIM_SECONDS) return 'posting';
+  await redis.hSet(CARD_KEY, { [field]: claim });
+  return 'claimed';
+};
+
+/** Marks the card posted, so no moderator sees Post for it again. */
+export const finishCardPost = async ({ reachedAt }: Milestone) => {
+  await redis.hSet(CARD_KEY, { [String(reachedAt)]: 'posted' });
+  await redis.hSet(KEY, { postedFor: String(reachedAt) });
+};
+
+/** Lets someone try again after a post that failed. */
+export const releaseCardPost = async ({ reachedAt }: Milestone) => {
+  await redis.hDel(CARD_KEY, [String(reachedAt)]);
 };

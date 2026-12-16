@@ -30,7 +30,7 @@ If you tap **Join**, the app asks Reddit to add your account to the subreddit. T
 
 ## Posting the goal card (moderators only)
 
-If a moderator taps **Post**, their device draws the postcard as an image. The app sends it to Reddit with the title they typed, and Reddit posts it in the subreddit from their account. The image shows only the subreddit's name, its member count and the date the goal was reached. The app does not keep the image or the title. The post is an ordinary Reddit post, which the moderator can edit or delete like any other.
+If a moderator taps **Post**, their device draws the postcard as an image. The app sends it to Reddit with the title they typed, and Reddit posts it in the subreddit from their account. The image shows only the subreddit's name, its member count and the date the goal was reached. The app does not keep the image or the title. It records that the card was posted for that goal, so it is not posted twice, but not who posted it. The post is an ordinary Reddit post, which the moderator can edit or delete like any other.
 
 ## Other services
 

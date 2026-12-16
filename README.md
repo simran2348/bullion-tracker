@@ -21,7 +21,7 @@ The server checks the member count every minute, and open posts show the latest 
 
 ## Posting the goal card
 
-Moderators see a **Post** button next to **Yayy!**. It asks for a title, then posts the postcard as an image in the subreddit, from the moderator's own account. The button then changes to **View post**. The image uses the colours on the moderator's screen: the metal they picked, and light or dark mode.
+Moderators see a **Post** button next to **Yayy!**. It asks for a title, then posts the postcard as an image in the subreddit, from the moderator's own account. The button then changes to **View post**. Once any moderator has posted the card, no moderator gets **Post** for that goal again, and everyone keeps **Yayy!** to put the card away. The image uses the colours on the moderator's screen: the metal they picked, and light or dark mode.
 
 ## The Join button
 

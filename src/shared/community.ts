@@ -3,6 +3,8 @@ export type Milestone = {
   goal: number;
   /** Unix seconds. */
   reachedAt: number;
+  /** A moderator has posted the goal card for it. */
+  isPosted: boolean;
 };
 
 export type Community = {

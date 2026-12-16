@@ -8,10 +8,13 @@ import type {
 } from '../../shared/community';
 import type { Market } from '../../shared/market';
 import {
+  claimCardPost,
   countMembers,
+  finishCardPost,
   getCommunity,
   recordJoin,
   refreshCommunity,
+  releaseCardPost,
 } from '../core/community';
 import { getMarket } from '../core/rates';
 
@@ -47,6 +50,30 @@ const isModerator = async () => {
     context.subredditName
   );
   return (permissions?.length ?? 0) > 0;
+};
+
+/** Uploads the card and posts it from the moderator's account. */
+const submitCard = async (
+  title: string,
+  image: string
+): Promise<GoalCardPosted> => {
+  const { mediaUrl } = await media.upload({ url: image, type: 'image' });
+  try {
+    const post = await reddit.submitPost({
+      subredditName: context.subredditName,
+      title,
+      kind: 'image',
+      imageUrls: [mediaUrl],
+      runAs: 'USER',
+    });
+    return { url: `https://www.reddit.com${post.permalink}`, isReady: true };
+  } catch (error) {
+    if (!isBuildingPost(error)) throw error;
+    return {
+      url: `https://www.reddit.com/r/${context.subredditName}/new/`,
+      isReady: false,
+    };
+  }
 };
 
 export const api = new Hono();
@@ -158,26 +185,34 @@ api.post('/goal-card', async (c) => {
         409
       );
     }
-    const { mediaUrl } = await media.upload({ url: image, type: 'image' });
-    try {
-      const post = await reddit.submitPost({
-        subredditName: context.subredditName,
-        title,
-        kind: 'image',
-        imageUrls: [mediaUrl],
-        runAs: 'USER',
-      });
-      return c.json<GoalCardPosted>({
-        url: `https://www.reddit.com${post.permalink}`,
-        isReady: true,
-      });
-    } catch (error) {
-      if (!isBuildingPost(error)) throw error;
-      return c.json<GoalCardPosted>({
-        url: `https://www.reddit.com/r/${context.subredditName}/new/`,
-        isReady: false,
-      });
+    const claim = await claimCardPost(reached);
+    if (claim !== 'claimed') {
+      return c.json<ErrorResponse>(
+        {
+          status: 'error',
+          message:
+            claim === 'posted'
+              ? 'Another moderator already posted the card.'
+              : 'Another moderator is posting the card right now.',
+        },
+        409
+      );
     }
+    let posted: GoalCardPosted;
+    try {
+      posted = await submitCard(title, image);
+    } catch (error) {
+      await releaseCardPost(reached);
+      throw error;
+    }
+    // The post exists either way, so a failure here is only logged. The claim
+    // expires, and the Post button could come back for others.
+    await finishCardPost(reached).catch((error: unknown) => {
+      console.error(
+        `Posted the card, but could not record it: ${describe(error)}`
+      );
+    });
+    return c.json<GoalCardPosted>(posted);
   } catch (error) {
     console.error(`Could not post the goal card: ${describe(error)}`);
     return c.json<ErrorResponse>(
