@@ -30,11 +30,19 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/member-goal"
+      },
+      {
+        "label": "Set bullion properties",
+        "description": "bullion-tracker",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/bullion-properties"
       }
     ]
   },
   "forms": {
-    "memberGoal": "/internal/form/member-goal"
+    "memberGoal": "/internal/form/member-goal",
+    "bullionProperties": "/internal/form/bullion-properties"
   },
   "triggers": {
     "onAppInstall": "/internal/triggers/on-app-install",

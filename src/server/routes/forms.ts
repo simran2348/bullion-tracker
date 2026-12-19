@@ -1,10 +1,16 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
+import { MAX_GST_PERCENT, formatGstPercent } from '../../shared/bullion';
+import { parseGstPercent, setBullionProperties } from '../core/bullion';
 import { refreshCommunity, setGoal } from '../core/community';
 
 type MemberGoalValues = {
   goal?: number | null;
   step?: number | null;
+};
+
+type BullionPropertiesValues = {
+  gst?: string;
 };
 
 export const forms = new Hono();
@@ -44,5 +50,27 @@ forms.post('/member-goal', async (c) => {
   } catch (error) {
     console.error('Could not set the member goal:', error);
     return c.json<UiResponse>({ showToast: 'Could not set the goal' });
+  }
+});
+
+forms.post('/bullion-properties', async (c) => {
+  try {
+    const { gst } = await c.req.json<BullionPropertiesValues>();
+    const gstPercent = parseGstPercent(gst);
+    if (gstPercent === null) {
+      return c.json<UiResponse>({
+        showToast: `Use a GST rate from 0 to ${MAX_GST_PERCENT}, such as 3 or 1.5.`,
+      });
+    }
+    await setBullionProperties({ gstPercent });
+    return c.json<UiResponse>({
+      showToast: {
+        text: `GST set to ${formatGstPercent(gstPercent)}%. Refresh the post to see it.`,
+        appearance: 'success',
+      },
+    });
+  } catch (error) {
+    console.error('Could not save the bullion properties:', error);
+    return c.json<UiResponse>({ showToast: 'Could not save the settings' });
   }
 });

@@ -10,6 +10,7 @@ import { Celebration } from './Celebration';
 import { Confetti } from './Confetti';
 import { GoalBar } from './GoalBar';
 import { JoinButton } from './JoinButton';
+import { LiveClock } from './LiveClock';
 import { RatesTicker } from './RatesTicker';
 import { RollingNumber } from './RollingNumber';
 
@@ -65,6 +66,7 @@ export const Home = ({
   onCommunityChange,
 }: HomeProps) => {
   const { isCelebrating, finish } = useCelebration(community.reached);
+  const isShowingCard = community.reached !== null && isCelebrating;
   const [hasSaidYay, setHasSaidYay] = useState(false);
   const [burst, setBurst] = useState<Burst | null>(null);
 
@@ -79,13 +81,16 @@ export const Home = ({
   return (
     <main
       data-metal={metalId}
-      className="flex h-dvh justify-center bg-(--flood) font-sans text-(--ink) transition-colors duration-300"
+      className="flex h-dvh flex-col items-center bg-(--flood) font-sans text-(--ink) transition-colors duration-300"
     >
-      <div className="flex max-h-[600px] w-full max-w-[460px] flex-col gap-3 p-4">
-        {community.reached && isCelebrating ? (
+      <LiveClock hidesWhenShort={isShowingCard} />
+      {/* With the clock's row, 600px tall at most, as before. */}
+      <div className="flex max-h-[572px] min-h-0 w-full max-w-[460px] flex-1 flex-col gap-3 p-4 pt-3">
+        {community.reached && isShowingCard ? (
           <Celebration
             card={toGoalCardText(community, community.reached)}
             isPosted={community.reached.isPosted}
+            postUrl={community.reached.postUrl}
             metalId={metalId}
             onSwitchMetal={onSwitchMetal}
             onYay={yay}

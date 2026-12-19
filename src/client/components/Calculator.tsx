@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { formatGrams, formatRupees } from '../lib/format';
-import { GST_PERCENT, getQuote } from '../lib/quote';
+import { formatGstPercent } from '../../shared/bullion';
+import { getQuote } from '../lib/quote';
 import type { UnitId } from '../lib/quote';
 import { Segmented } from './Segmented';
 
@@ -70,9 +71,15 @@ type CalculatorProps = {
   /** What is being priced, such as "22K gold". */
   item: string;
   pricePerGram: number;
+  /** The GST rate the subreddit's moderators set. */
+  gstPercent: number;
 };
 
-export const Calculator = ({ item, pricePerGram }: CalculatorProps) => {
+export const Calculator = ({
+  item,
+  pricePerGram,
+  gstPercent,
+}: CalculatorProps) => {
   const [unit, setUnit] = useState<UnitId>('g');
   const [amounts, setAmounts] = useState(START_AMOUNTS);
   const [makingPercent, setMakingPercent] = useState(10);
@@ -84,6 +91,7 @@ export const Calculator = ({ item, pricePerGram }: CalculatorProps) => {
     unit,
     pricePerGram,
     makingPercent,
+    gstPercent,
     withGst,
   });
 
@@ -158,7 +166,7 @@ export const Calculator = ({ item, pricePerGram }: CalculatorProps) => {
           </Reply>
           <Reply>
             <label className="flex cursor-pointer items-center gap-2">
-              GST {GST_PERCENT}%
+              GST {formatGstPercent(gstPercent)}%
               <input
                 type="checkbox"
                 role="switch"

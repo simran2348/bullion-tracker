@@ -5,6 +5,8 @@ export type Milestone = {
   reachedAt: number;
   /** A moderator has posted the goal card for it. */
   isPosted: boolean;
+  /** The posted card, or null until Reddit has given a link to it. */
+  postUrl: string | null;
 };
 
 export type Community = {

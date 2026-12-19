@@ -2,6 +2,8 @@ import './index.css';
 
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { DEFAULT_GST_PERCENT } from '../shared/bullion';
+import type { BullionProperties } from '../shared/bullion';
 import type { Community } from '../shared/community';
 import type { Market } from '../shared/market';
 import { Home } from './components/Home';
@@ -26,6 +28,8 @@ export const Splash = () => {
     COMMUNITY_RELOAD_MS
   );
   const market = useServerData<Market>('/api/market');
+  // Loaded with everything else, so the calculator has it before it opens.
+  const bullion = useServerData<BullionProperties>('/api/bullion');
   const openHome = () => setPage('home');
   const openRates = () => setPage('rates');
 
@@ -36,6 +40,7 @@ export const Splash = () => {
         metalId={metalId}
         onMetalChange={chooseMetal}
         onHome={openHome}
+        gstPercent={bullion.data?.gstPercent ?? DEFAULT_GST_PERCENT}
       />
     ) : (
       <LoadScreen

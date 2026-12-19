@@ -26,6 +26,17 @@ const fullDay = new Intl.DateTimeFormat('en-IN', {
   year: 'numeric',
   timeZone: TIME_ZONE,
 });
+const weekday = new Intl.DateTimeFormat('en-IN', {
+  weekday: 'short',
+  timeZone: TIME_ZONE,
+});
+const clockTime = new Intl.DateTimeFormat('en-IN', {
+  hour: 'numeric',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: true,
+  timeZone: TIME_ZONE,
+});
 const month = new Intl.DateTimeFormat('en-IN', {
   month: 'short',
   year: 'numeric',
@@ -48,6 +59,13 @@ export const formatDateKey = (key: string) =>
   fullDay.format(new Date(`${key}T12:00:00+05:30`));
 
 export const formatCount = (value: number) => count.format(value);
+
+/** Today's date in India, such as "Fri, 18 Dec 2026". */
+export const formatClockDay = (ms: number) =>
+  `${weekday.format(new Date(ms))}, ${fullDay.format(new Date(ms))}`;
+
+/** The time in India to the second, such as "2:05:09 pm". */
+export const formatClockTime = (ms: number) => clockTime.format(new Date(ms));
 
 export const formatFullDay = (seconds: number) =>
   fullDay.format(new Date(seconds * 1000));

@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { TaskResponse } from '@devvit/web/server';
-import { refreshCommunity } from '../core/community';
+import { findPostedCard, refreshCommunity } from '../core/community';
 import { refreshRates } from '../core/rates';
 
 export const scheduler = new Hono();
@@ -17,6 +17,11 @@ scheduler.post('/refresh-members', async (c) => {
     await refreshCommunity();
   } catch (error) {
     console.error('Could not refresh the member count:', error);
+  }
+  try {
+    await findPostedCard();
+  } catch (error) {
+    console.error('Could not look for the posted goal card:', error);
   }
   return c.json<TaskResponse>({}, 200);
 });

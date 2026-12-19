@@ -2,7 +2,7 @@
 
 Bullion Tracker adds a post to your subreddit that does two things:
 
-- **Member goal:** shows how many members the subreddit has and how far it is from its next goal, with a progress bar that fills up. When the goal is reached, everyone sees a postcard with the date. Tapping **Yayy!** throws confetti and brings back the bar, now aiming for the next goal.
+- **Member goal:** shows how many members the subreddit has and how far it is from its next goal, with a progress bar that fills up. When the goal is reached, everyone sees a postcard with the date. Tapping **Yayy!** throws confetti and brings back the bar, now aiming for the next goal. The top left corner shows today's date and the time in India (IST), to the second.
 - **Gold, silver and platinum rates for India:** one tap away, with price trends, a comparison between any two dates, and a calculator that includes GST and making charges.
 
 It is for Indian communities that talk about gold, jewellery, savings or prices, and for any subreddit that wants to celebrate its growth. The rates are for information only. The app does not sell anything, link to sellers or give financial advice.
@@ -13,7 +13,8 @@ It is for Indian communities that talk about gold, jewellery, savings or prices,
 2. Pin the post if you want it to stay at the top of the subreddit.
 3. To change the goal, open the subreddit menu (`...`) and choose **Set member goal**. If you never set one, the app picks the next round number.
 4. In the same form, **Next goal interval** sets how much the goal goes up each time it is reached. A goal of 500 with an interval of 500 goes on to 1,000, then 1,500, and so on. Leave it empty and the app picks the next round number each time.
-5. To make another post, choose **Create a new post** from the same menu.
+5. To change the GST rate that the calculator adds, choose **Set bullion properties** from the same menu. It starts at 3%. Type a number from 0 to 40, such as 3 or 1.5. The new rate shows the next time a post loads.
+6. To make another post, choose **Create a new post** from the same menu.
 
 There is one goal for the whole subreddit, so every post from the app shows the same one. When it is reached, the next goal takes over straight away. Each person sees the postcard until they tap **Yayy!**, for up to 7 days after the goal was reached.
 
@@ -21,7 +22,7 @@ The server checks the member count every minute, and open posts show the latest 
 
 ## Posting the goal card
 
-Moderators see a **Post** button next to **Yayy!**. It asks for a title, then posts the postcard as an image in the subreddit, from the moderator's own account. The button then changes to **View post**. Once any moderator has posted the card, no moderator gets **Post** for that goal again, and everyone keeps **Yayy!** to put the card away. The image uses the colours on the moderator's screen: the metal they picked, and light or dark mode.
+Moderators see a **Post** button next to **Yayy!**. It asks for a title, then posts the postcard as an image in the subreddit, from the moderator's own account. Once any moderator has posted the card, no moderator gets **Post** for that goal again. Instead, every moderator sees **✓ Posted**, which opens the post. Reddit sometimes creates image posts in the background; until the app has found such a post, usually within a few minutes, **✓ Posted** opens the subreddit's newest posts instead. Everyone keeps **Yayy!** to put the card away. The image uses the colours on the moderator's screen: the metal they picked, and light or dark mode.
 
 ## The Join button
 

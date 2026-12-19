@@ -5,12 +5,20 @@ import type { Community, Milestone } from '../../shared/community';
 const CARD_KEY = 'goal-card';
 /** A claim older than this is from a post that never finished. */
 const CARD_CLAIM_SECONDS = 2 * 60;
+/** How long to look for a card that Reddit was still creating when posted. */
+const CARD_SEARCH_SECONDS = 60 * 60;
+/** How many of the subreddit's newest posts to look through for it. */
+const CARD_SEARCH_POSTS = 50;
 
 /**
  * A hash of members, goal, step, reachedGoal, reachedAt, joinedCount,
- * joinedUntil and postedFor. There is one goal per subreddit, and one latest milestone. Step
- * is the interval moderators chose between goals, if any. The joined fields
- * hold the count after joins through the app, until Reddit's count catches up.
+ * joinedUntil, postedFor, postedUrl and the search fields. There is one goal
+ * per subreddit, and one latest milestone. Step is the interval moderators
+ * chose between goals, if any. The joined fields hold the count after joins
+ * through the app, until Reddit's count catches up. postedFor is the reachedAt
+ * of the milestone whose card was posted, and postedUrl the link to that post.
+ * While Reddit is still creating it, searchTitle, searchImage and searchUntil
+ * describe the post to look for.
  */
 const KEY = 'community';
 
@@ -42,6 +50,10 @@ const toMilestone = (saved: Record<string, string>): Milestone | null =>
         goal: Number(saved.reachedGoal),
         reachedAt: Number(saved.reachedAt),
         isPosted: saved.postedFor === saved.reachedAt,
+        postUrl:
+          saved.postedFor === saved.reachedAt && saved.postedUrl
+            ? saved.postedUrl
+            : null,
       }
     : null;
 
@@ -78,7 +90,7 @@ const refresh = async () => {
   const target = Number(saved.goal ?? suggestGoal(counted));
   const isReached = counted >= target;
   const reached = isReached
-    ? { goal: target, reachedAt: nowSeconds(), isPosted: false }
+    ? { goal: target, reachedAt: nowSeconds(), isPosted: false, postUrl: null }
     : toMilestone(saved);
   const goal = isReached
     ? goalAfter(target, members, Number(saved.step ?? 0))
@@ -171,10 +183,70 @@ export const claimCardPost = async ({
   return 'claimed';
 };
 
-/** Marks the card posted, so no moderator sees Post for it again. */
-export const finishCardPost = async ({ reachedAt }: Milestone) => {
+const SEARCH_FIELDS = ['searchTitle', 'searchImage', 'searchUntil'];
+
+/** The card a moderator just posted. url is null while Reddit creates it. */
+export type PostedCard = { url: string | null; title: string; image: string };
+
+/**
+ * Marks the card posted, so no moderator sees Post for it again, and keeps the
+ * link for them. Without a link yet, findPostedCard looks for the post.
+ */
+export const finishCardPost = async (
+  { reachedAt }: Milestone,
+  { url, title, image }: PostedCard
+) => {
   await redis.hSet(CARD_KEY, { [String(reachedAt)]: 'posted' });
-  await redis.hSet(KEY, { postedFor: String(reachedAt) });
+  if (url) {
+    await redis.hSet(KEY, { postedFor: String(reachedAt), postedUrl: url });
+    await redis.hDel(KEY, SEARCH_FIELDS);
+    return;
+  }
+  await redis.hSet(KEY, {
+    postedFor: String(reachedAt),
+    searchTitle: title,
+    searchImage: image,
+    searchUntil: String(nowSeconds() + CARD_SEARCH_SECONDS),
+  });
+  // A link from an earlier milestone's card must not stand in for this one.
+  await redis.hDel(KEY, ['postedUrl']);
+};
+
+/**
+ * Runs every minute. Finds the card that Reddit was still creating when it was
+ * posted, among the subreddit's newest posts, and keeps its link. Gives up
+ * after an hour, and moderators can still open the subreddit's newest posts.
+ */
+export const findPostedCard = async () => {
+  const saved = await redis.hGetAll(KEY);
+  const { searchTitle, searchImage, searchUntil } = saved;
+  if (!searchTitle || !searchImage || !searchUntil) return;
+  if (
+    saved.postedFor !== saved.reachedAt ||
+    nowSeconds() > Number(searchUntil)
+  ) {
+    await redis.hDel(KEY, SEARCH_FIELDS);
+    return;
+  }
+  const posts = await reddit
+    .getNewPosts({
+      subredditName: context.subredditName,
+      limit: CARD_SEARCH_POSTS,
+      pageSize: CARD_SEARCH_POSTS,
+    })
+    .all();
+  const searchFrom = (Number(searchUntil) - CARD_SEARCH_SECONDS - 60) * 1000;
+  const post =
+    posts.find(({ url }) => url === searchImage) ??
+    posts.find(
+      ({ title, createdAt }) =>
+        title === searchTitle && createdAt.getTime() >= searchFrom
+    );
+  if (!post) return;
+  await redis.hSet(KEY, {
+    postedUrl: `https://www.reddit.com${post.permalink}`,
+  });
+  await redis.hDel(KEY, SEARCH_FIELDS);
 };
 
 /** Lets someone try again after a post that failed. */

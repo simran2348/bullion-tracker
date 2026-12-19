@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { RefObject } from 'react';
-import { navigateTo, showForm, showToast } from '@devvit/web/client';
+import { showForm, showToast } from '@devvit/web/client';
 import type { GoalCardPost, GoalCardPosted } from '../../shared/community';
 import { drawGoalCard } from '../lib/goalCardImage';
 import type { GoalCardText } from '../lib/goalCardImage';
@@ -10,14 +10,7 @@ type PostStatus =
   | { status: 'posting' }
   /** Another moderator posted it, or is posting it right now. */
   | { status: 'taken' }
-  | { status: 'posted'; url: string; isReady: boolean };
-
-const POST_LABELS = {
-  idle: 'Post',
-  posting: 'Posting…',
-  taken: 'Post',
-  posted: 'View post',
-};
+  | ({ status: 'posted' } & GoalCardPosted);
 
 /** Reddit's limit for a post title. */
 const MAX_TITLE_LENGTH = 300;
@@ -41,7 +34,7 @@ const readMessage = async (response: Response) => {
 
 /**
  * For moderators: asks for a title, draws the card as an image and posts it to
- * the subreddit from their account. Afterwards the button opens the new post.
+ * the subreddit from their account.
  */
 export const usePostCard = (
   card: GoalCardText,
@@ -50,11 +43,7 @@ export const usePostCard = (
   const [state, setState] = useState<PostStatus>({ status: 'idle' });
 
   const post = async () => {
-    if (state.status === 'posted') {
-      navigateTo(state.url);
-      return;
-    }
-    if (state.status === 'posting') return;
+    if (state.status === 'posting' || state.status === 'posted') return;
 
     const result = await showForm({
       title: 'Post the goal card',
@@ -111,10 +100,5 @@ export const usePostCard = (
     }
   };
 
-  // Without a link to the post yet, the button opens the newest posts.
-  const label =
-    state.status === 'posted' && !state.isReady
-      ? 'See new posts'
-      : POST_LABELS[state.status];
-  return { status: state.status, label, post };
+  return { state, post };
 };

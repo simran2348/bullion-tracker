@@ -46,6 +46,8 @@ type TrackerProps = {
   metalId: MetalId;
   onMetalChange: (metalId: MetalId) => void;
   onHome: () => void;
+  /** The GST rate the subreddit's moderators set, for the calculator. */
+  gstPercent: number;
 };
 
 export const Tracker = ({
@@ -53,6 +55,7 @@ export const Tracker = ({
   metalId,
   onMetalChange,
   onHome,
+  gstPercent,
 }: TrackerProps) => {
   const [purityLabel, setPurityLabel] = useState('24K');
   const [range, setRange] = useState<RangeId>('1M');
@@ -209,6 +212,7 @@ export const Tracker = ({
               <Calculator
                 item={purity.item}
                 pricePerGram={current / info.quoteGrams}
+                gstPercent={gstPercent}
               />
             </div>
           </div>

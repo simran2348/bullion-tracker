@@ -1,7 +1,5 @@
 export type UnitId = 'g' | 'tola' | 'kg' | '₹';
 
-export const GST_PERCENT = 3;
-
 const GRAMS_PER_UNIT = { g: 1, tola: 11.6638, kg: 1000 };
 
 type QuoteInput = {
@@ -9,6 +7,8 @@ type QuoteInput = {
   unit: UnitId;
   pricePerGram: number;
   makingPercent: number;
+  /** The GST rate the subreddit's moderators set. */
+  gstPercent: number;
   withGst: boolean;
 };
 
@@ -26,10 +26,11 @@ export const getQuote = ({
   unit,
   pricePerGram,
   makingPercent,
+  gstPercent,
   withGst,
 }: QuoteInput): Quote => {
   const makingRate = makingPercent / 100;
-  const gstRate = withGst ? GST_PERCENT / 100 : 0;
+  const gstRate = withGst ? gstPercent / 100 : 0;
   const metal =
     unit === '₹'
       ? amount / ((1 + makingRate) * (1 + gstRate))

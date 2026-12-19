@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
 import { context } from '@devvit/web/server';
+import { MAX_GST_PERCENT, formatGstPercent } from '../../shared/bullion';
+import { getBullionProperties } from '../core/bullion';
 import { getGoalStep, refreshCommunity } from '../core/community';
 import { createPost } from '../core/post';
 
@@ -65,5 +67,35 @@ menu.post('/member-goal', async (c) => {
   } catch (error) {
     console.error('Could not open the member goal form:', error);
     return c.json<UiResponse>({ showToast: 'Could not load the member count' });
+  }
+});
+
+menu.post('/bullion-properties', async (c) => {
+  try {
+    const { gstPercent } = await getBullionProperties();
+    return c.json<UiResponse>({
+      showForm: {
+        name: 'bullionProperties',
+        form: {
+          title: 'Set bullion properties',
+          description:
+            'Every post from this app in your subreddit uses these in its rates calculator.',
+          fields: [
+            {
+              name: 'gst',
+              label: 'GST (%)',
+              type: 'string',
+              required: true,
+              defaultValue: formatGstPercent(gstPercent),
+              helpText: `Added to the metal price and making charge in the calculator. The default is 3%. Use a number from 0 to ${MAX_GST_PERCENT}, such as 3 or 1.5.`,
+            },
+          ],
+          acceptLabel: 'Save',
+        },
+      },
+    });
+  } catch (error) {
+    console.error('Could not open the bullion properties form:', error);
+    return c.json<UiResponse>({ showToast: 'Could not load the settings' });
   }
 });

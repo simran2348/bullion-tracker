@@ -6,6 +6,7 @@ import type {
   Joined,
   Viewer,
 } from '../../shared/community';
+import type { BullionProperties } from '../../shared/bullion';
 import type { Market } from '../../shared/market';
 import {
   claimCardPost,
@@ -16,6 +17,8 @@ import {
   refreshCommunity,
   releaseCardPost,
 } from '../core/community';
+import type { PostedCard } from '../core/community';
+import { getBullionProperties } from '../core/bullion';
 import { getMarket } from '../core/rates';
 
 type ErrorResponse = {
@@ -53,10 +56,11 @@ const isModerator = async () => {
 };
 
 /** Uploads the card and posts it from the moderator's account. */
+/** Posts the card. url is null while Reddit is still creating the post. */
 const submitCard = async (
   title: string,
   image: string
-): Promise<GoalCardPosted> => {
+): Promise<PostedCard> => {
   const { mediaUrl } = await media.upload({ url: image, type: 'image' });
   try {
     const post = await reddit.submitPost({
@@ -66,19 +70,32 @@ const submitCard = async (
       imageUrls: [mediaUrl],
       runAs: 'USER',
     });
-    return { url: `https://www.reddit.com${post.permalink}`, isReady: true };
+    return {
+      url: `https://www.reddit.com${post.permalink}`,
+      title,
+      image: mediaUrl,
+    };
   } catch (error) {
     if (!isBuildingPost(error)) throw error;
-    return {
-      url: `https://www.reddit.com/r/${context.subredditName}/new/`,
-      isReady: false,
-    };
+    return { url: null, title, image: mediaUrl };
   }
 };
 
 export const api = new Hono();
 
 /** Reads saved rates only. Visitors never trigger a call to the price API. */
+api.get('/bullion', async (c) => {
+  try {
+    return c.json<BullionProperties>(await getBullionProperties());
+  } catch (error) {
+    console.error('Could not read the bullion properties:', error);
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Could not load the settings' },
+      500
+    );
+  }
+});
+
 api.get('/market', async (c) => {
   try {
     return c.json<Market>(await getMarket());
@@ -198,7 +215,7 @@ api.post('/goal-card', async (c) => {
         409
       );
     }
-    let posted: GoalCardPosted;
+    let posted: PostedCard;
     try {
       posted = await submitCard(title, image);
     } catch (error) {
@@ -207,12 +224,16 @@ api.post('/goal-card', async (c) => {
     }
     // The post exists either way, so a failure here is only logged. The claim
     // expires, and the Post button could come back for others.
-    await finishCardPost(reached).catch((error: unknown) => {
+    await finishCardPost(reached, posted).catch((error: unknown) => {
       console.error(
         `Posted the card, but could not record it: ${describe(error)}`
       );
     });
-    return c.json<GoalCardPosted>(posted);
+    return c.json<GoalCardPosted>({
+      url:
+        posted.url ?? `https://www.reddit.com/r/${context.subredditName}/new/`,
+      isReady: posted.url !== null,
+    });
   } catch (error) {
     console.error(`Could not post the goal card: ${describe(error)}`);
     return c.json<ErrorResponse>(

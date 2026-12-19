@@ -1,6 +1,6 @@
 # Terms and Conditions for Bullion Tracker
 
-Last updated: 15 December 2026
+Last updated: 18 December 2026
 
 These terms cover your use of Bullion Tracker, an app for Reddit communities. It is run by Reddit user [u/thelipaguss](https://www.reddit.com/user/thelipaguss/), called "we" below. By using the app, or installing it in a subreddit, you agree to these terms. If you do not agree, please do not use it.
 
@@ -22,7 +22,7 @@ It is free to use. It does not sell metal, take payments or connect you with sel
 - Rates are shown without GST and making charges.
 - Rates for 925 silver and 950 platinum are worked out from IBJA's 999 rate.
 - Rates can be late, missing or wrong. Each post shows the date of the rate and when it was last refreshed.
-- Calculator totals are estimates. They depend on the making charge you enter and a GST rate of 3%. Your jeweller's price will differ.
+- Calculator totals are estimates. They depend on the making charge you enter and the GST rate the subreddit's moderators set, which is 3% unless they change it. Your jeweller's price will differ.
 
 Nothing in the app is financial, investment or tax advice, or an offer to buy or sell anything. Check the price with your jeweller or dealer before you buy or sell.
 
