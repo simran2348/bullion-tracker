@@ -1,8 +1,8 @@
 import './index.css';
 
-import { StrictMode, useState } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { DEFAULT_GST_PERCENT } from '../shared/bullion';
+import { DEFAULT_GST_PERCENT, orderMetals } from '../shared/bullion';
 import type { BullionProperties } from '../shared/bullion';
 import type { Community } from '../shared/community';
 import type { Market } from '../shared/market';
@@ -19,10 +19,14 @@ import { nextMetalId } from './lib/metals';
  */
 const COMMUNITY_RELOAD_MS = 30_000;
 
+/**
+ * On a first visit the post waits this long at most to hear the subreddit's
+ * core metal, then opens in gold.
+ */
+const CORE_METAL_WAIT_MS = 3_000;
+
 export const Splash = () => {
   const [page, setPage] = useState<'home' | 'rates'>('home');
-  // One metal colours the whole post, on both pages.
-  const { metalId, chooseMetal } = useStoredMetal();
   const community = useServerData<Community>(
     '/api/community',
     COMMUNITY_RELOAD_MS
@@ -30,13 +34,25 @@ export const Splash = () => {
   const market = useServerData<Market>('/api/market');
   // Loaded with everything else, so the calculator has it before it opens.
   const bullion = useServerData<BullionProperties>('/api/bullion');
+  const [isBullionLate, setIsBullionLate] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setIsBullionLate(true), CORE_METAL_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  // One metal colours the whole post, on both pages.
+  const { metalId, coreMetal, isKnown, chooseMetal } = useStoredMetal({
+    coreMetal: bullion.data?.coreMetal ?? null,
+    isDone: bullion.data !== null || bullion.hasFailed || isBullionLate,
+  });
+  const metalOrder = orderMetals(coreMetal);
   const openHome = () => setPage('home');
   const openRates = () => setPage('rates');
 
   if (page === 'rates') {
-    return market.data ? (
+    return market.data && isKnown ? (
       <Tracker
         market={market.data}
+        metalOrder={metalOrder}
         metalId={metalId}
         onMetalChange={chooseMetal}
         onHome={openHome}
@@ -52,10 +68,11 @@ export const Splash = () => {
       />
     );
   }
-  return community.data ? (
+  return community.data && isKnown ? (
     <Home
       community={community.data}
       market={market.data}
+      metalOrder={metalOrder}
       metalId={metalId}
       onSwitchMetal={() => chooseMetal(nextMetalId(metalId))}
       onOpenRates={openRates}

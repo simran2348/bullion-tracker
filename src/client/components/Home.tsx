@@ -49,6 +49,8 @@ type HomeProps = {
   community: Community;
   market: Market | null;
   metalId: MetalId;
+  /** The subreddit's core metal first, for the ticker. */
+  metalOrder: readonly MetalId[];
   /** Tapping the ingot moves the colours on to the next metal. */
   onSwitchMetal: () => void;
   onOpenRates: () => void;
@@ -61,6 +63,7 @@ export const Home = ({
   community,
   market,
   metalId,
+  metalOrder,
   onSwitchMetal,
   onOpenRates,
   onCommunityChange,
@@ -104,7 +107,11 @@ export const Home = ({
           />
         )}
         <JoinButton name={community.name} onCount={onCommunityChange} />
-        <RatesTicker market={market} onOpen={onOpenRates} />
+        <RatesTicker
+          market={market}
+          metalOrder={metalOrder}
+          onOpen={onOpenRates}
+        />
       </div>
       {burst && <Confetti burst={burst} />}
     </main>

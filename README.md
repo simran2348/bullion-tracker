@@ -13,7 +13,12 @@ It is for Indian communities that talk about gold, jewellery, savings or prices,
 2. Pin the post if you want it to stay at the top of the subreddit.
 3. To change the goal, open the subreddit menu (`...`) and choose **Set member goal**. If you never set one, the app picks the next round number.
 4. In the same form, **Next goal interval** sets how much the goal goes up each time it is reached. A goal of 500 with an interval of 500 goes on to 1,000, then 1,500, and so on. Leave it empty and the app picks the next round number each time.
-5. To change the GST rate that the calculator adds, choose **Set bullion properties** from the same menu. It starts at 3%. Type a number from 0 to 40, such as 3 or 1.5. The new rate shows the next time a post loads.
+5. **Set bullion properties**, in the same menu, has two settings:
+   - **GST (%)**: the rate the calculator adds. It starts at 3%. Type a number from 0 to 40, such as 3 or 1.5.
+   - **Core metal**: gold, silver or platinum. Posts open in its colours, and it comes first on the rates page and in the ticker. It starts as gold. Anyone who has picked other colours keeps them.
+
+   Changes show the next time a post loads.
+
 6. To make another post, choose **Create a new post** from the same menu.
 
 There is one goal for the whole subreddit, so every post from the app shows the same one. When it is reached, the next goal takes over straight away. Each person sees the postcard until they tap **Yayy!**, for up to 7 days after the goal was reached.

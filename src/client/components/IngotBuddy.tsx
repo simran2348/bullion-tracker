@@ -12,12 +12,21 @@ import type { Mood } from '../lib/trend';
 export const BUDDY_WIDTH = 50;
 export const BUDDY_HEIGHT = 46;
 
+type IngotBuddyProps = {
+  mood: Mood;
+  /**
+   * Draws him larger. Better than enlarging him with CSS, which some phones do
+   * by stretching a small picture of him, and that blurs his outline.
+   */
+  scale?: number;
+};
+
 /** A small gold bar with feelings. Draws in the current metal's colours. */
-export const IngotBuddy = ({ mood }: { mood: Mood }) => (
+export const IngotBuddy = ({ mood, scale = 1 }: IngotBuddyProps) => (
   <svg
     viewBox="0 0 60 55"
-    width={BUDDY_WIDTH}
-    height={BUDDY_HEIGHT}
+    width={BUDDY_WIDTH * scale}
+    height={BUDDY_HEIGHT * scale}
     fill="none"
     stroke="var(--outline)"
     strokeWidth="2.6"

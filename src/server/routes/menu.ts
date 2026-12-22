@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
 import { context } from '@devvit/web/server';
 import { MAX_GST_PERCENT, formatGstPercent } from '../../shared/bullion';
+import { METAL_IDS, METAL_NAMES } from '../../shared/market';
 import { getBullionProperties } from '../core/bullion';
 import { getGoalStep, refreshCommunity } from '../core/community';
 import { createPost } from '../core/post';
@@ -72,14 +73,13 @@ menu.post('/member-goal', async (c) => {
 
 menu.post('/bullion-properties', async (c) => {
   try {
-    const { gstPercent } = await getBullionProperties();
+    const { gstPercent, coreMetal } = await getBullionProperties();
     return c.json<UiResponse>({
       showForm: {
         name: 'bullionProperties',
         form: {
           title: 'Set bullion properties',
-          description:
-            'Every post from this app in your subreddit uses these in its rates calculator.',
+          description: 'Every post from this app in your subreddit uses these.',
           fields: [
             {
               name: 'gst',
@@ -88,6 +88,19 @@ menu.post('/bullion-properties', async (c) => {
               required: true,
               defaultValue: formatGstPercent(gstPercent),
               helpText: `Added to the metal price and making charge in the calculator. The default is 3%. Use a number from 0 to ${MAX_GST_PERCENT}, such as 3 or 1.5.`,
+            },
+            {
+              name: 'coreMetal',
+              label: 'Core metal',
+              type: 'select',
+              required: true,
+              options: METAL_IDS.map((metalId) => ({
+                label: METAL_NAMES[metalId],
+                value: metalId,
+              })),
+              defaultValue: [coreMetal],
+              helpText:
+                'Posts open in its colours and list it first, on the rates page and in the ticker. Anyone who has picked other colours keeps them. The default is gold.',
             },
           ],
           acceptLabel: 'Save',

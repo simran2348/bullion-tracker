@@ -1,7 +1,12 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
 import { MAX_GST_PERCENT, formatGstPercent } from '../../shared/bullion';
-import { parseGstPercent, setBullionProperties } from '../core/bullion';
+import { METAL_NAMES } from '../../shared/market';
+import {
+  parseCoreMetal,
+  parseGstPercent,
+  setBullionProperties,
+} from '../core/bullion';
 import { refreshCommunity, setGoal } from '../core/community';
 
 type MemberGoalValues = {
@@ -11,6 +16,7 @@ type MemberGoalValues = {
 
 type BullionPropertiesValues = {
   gst?: string;
+  coreMetal?: string[];
 };
 
 export const forms = new Hono();
@@ -55,17 +61,23 @@ forms.post('/member-goal', async (c) => {
 
 forms.post('/bullion-properties', async (c) => {
   try {
-    const { gst } = await c.req.json<BullionPropertiesValues>();
-    const gstPercent = parseGstPercent(gst);
+    const values = await c.req.json<BullionPropertiesValues>();
+    const gstPercent = parseGstPercent(values.gst);
     if (gstPercent === null) {
       return c.json<UiResponse>({
         showToast: `Use a GST rate from 0 to ${MAX_GST_PERCENT}, such as 3 or 1.5.`,
       });
     }
-    await setBullionProperties({ gstPercent });
+    const coreMetal = parseCoreMetal(values.coreMetal);
+    if (coreMetal === null) {
+      return c.json<UiResponse>({
+        showToast: 'Pick gold, silver or platinum as the core metal.',
+      });
+    }
+    await setBullionProperties({ gstPercent, coreMetal });
     return c.json<UiResponse>({
       showToast: {
-        text: `GST set to ${formatGstPercent(gstPercent)}%. Refresh the post to see it.`,
+        text: `Saved: GST ${formatGstPercent(gstPercent)}%, with ${METAL_NAMES[coreMetal].toLowerCase()} as the core metal. Refresh the post to see it.`,
         appearance: 'success',
       },
     });

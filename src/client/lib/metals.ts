@@ -1,4 +1,4 @@
-import { METAL_IDS } from '../../shared/market';
+import { METAL_IDS, METAL_NAMES } from '../../shared/market';
 import type { MetalId } from '../../shared/market';
 
 export type Purity = {
@@ -22,7 +22,7 @@ export type MetalInfo = {
 
 export const METALS: Record<MetalId, MetalInfo> = {
   gold: {
-    name: 'Gold',
+    name: METAL_NAMES.gold,
     quoteGrams: 10,
     quoteLabel: '10 g',
     purities: [
@@ -32,7 +32,7 @@ export const METALS: Record<MetalId, MetalInfo> = {
     ],
   },
   silver: {
-    name: 'Silver',
+    name: METAL_NAMES.silver,
     quoteGrams: 1000,
     quoteLabel: '1 kg',
     purities: [
@@ -47,7 +47,7 @@ export const METALS: Record<MetalId, MetalInfo> = {
     ],
   },
   platinum: {
-    name: 'Platinum',
+    name: METAL_NAMES.platinum,
     quoteGrams: 10,
     quoteLabel: '10 g',
     purities: [

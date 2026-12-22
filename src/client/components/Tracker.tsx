@@ -30,11 +30,6 @@ import type { RangeId } from '../lib/trend';
 
 type ViewId = 'trend' | 'calculator';
 
-const METAL_OPTIONS: readonly { id: MetalId; label: string }[] = [
-  { id: 'gold', label: METALS.gold.name },
-  { id: 'silver', label: METALS.silver.name },
-  { id: 'platinum', label: METALS.platinum.name },
-];
 const VIEW_OPTIONS: readonly { id: ViewId; label: string }[] = [
   { id: 'trend', label: 'Trend' },
   { id: 'calculator', label: 'Calculator' },
@@ -44,6 +39,8 @@ type TrackerProps = {
   market: Market;
   /** Shared with the home page, so the colours stay the same between them. */
   metalId: MetalId;
+  /** The subreddit's core metal first. */
+  metalOrder: readonly MetalId[];
   onMetalChange: (metalId: MetalId) => void;
   onHome: () => void;
   /** The GST rate the subreddit's moderators set, for the calculator. */
@@ -53,6 +50,7 @@ type TrackerProps = {
 export const Tracker = ({
   market,
   metalId,
+  metalOrder,
   onMetalChange,
   onHome,
   gstPercent,
@@ -152,7 +150,10 @@ export const Tracker = ({
             <Segmented
               label="Metal"
               size="lg"
-              options={METAL_OPTIONS}
+              options={metalOrder.map((id) => ({
+                id,
+                label: METALS[id].name,
+              }))}
               value={metalId}
               onChange={onMetalChange}
             />

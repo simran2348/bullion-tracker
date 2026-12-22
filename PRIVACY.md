@@ -1,6 +1,6 @@
 # Privacy Policy for Bullion Tracker
 
-Last updated: 18 December 2026
+Last updated: 22 December 2026
 
 Bullion Tracker is an app for Reddit communities. It shows a subreddit's member goal and gold, silver and platinum rates for India. It is run by Reddit user [u/thelipaguss](https://www.reddit.com/user/thelipaguss/), called "we" below.
 
@@ -13,10 +13,11 @@ Bullion Tracker is an app for Reddit communities. It shows a subreddit's member 
 | Your Reddit user ID, which Reddit passes to the app if you are logged in | To check that you are logged in when you tap Join, and whether you moderate the subreddit | No                                             |
 | The subreddit's name and member count                                    | To show progress towards the goal                                                         | The count is saved, and refreshed every minute |
 | The member goal, its interval, and the latest goal reached with its date | To show the goal and the postcard                                                         | Yes, but not which moderator set them          |
-| The GST rate moderators set                                              | To add GST in the calculator                                                              | Yes, but not which moderator set it            |
+| The GST rate and core metal moderators set                               | To add GST in the calculator, and to choose which metal posts open in and list first      | Yes, but not which moderator set them          |
 | Gold, silver and platinum rates                                          | To show prices and trends                                                                 | Yes                                            |
 | Dates you pick and amounts you type into the calculator                  | To work out the result you see                                                            | No. They stay on your device                   |
 | Your choice of gold, silver or platinum colours                          | To show the post in the colours you picked                                                | Only on your device, in your browser's storage |
+| The subreddit's core metal, from the last time the post loaded           | To open the post in its colours straight away                                             | Only on your device, in your browser's storage |
 | Whether you tapped Yayy! on the latest postcard                          | To stop showing you that postcard                                                         | Only on your device, in your browser's storage |
 
 To decide whether to show the Post button, the app asks Reddit whether you moderate the subreddit. It does not save the answer.

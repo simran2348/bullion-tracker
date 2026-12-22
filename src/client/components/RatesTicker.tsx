@@ -1,5 +1,4 @@
 import { Fragment, useState } from 'react';
-import { METAL_IDS } from '../../shared/market';
 import type { Market, MetalId } from '../../shared/market';
 import { formatDay, formatRupees, sessionOf } from '../lib/format';
 import { METALS } from '../lib/metals';
@@ -110,9 +109,15 @@ const TickerLap = ({ quotes }: { quotes: Quote[] }) => {
  * Scrolls right to left. Pressing on it holds it still, and so does a mouse
  * resting on it. A swipe that starts on it lets go, so the feed still scrolls.
  */
-const Ticker = ({ market }: { market: Market }) => {
+const Ticker = ({
+  market,
+  metalOrder,
+}: {
+  market: Market;
+  metalOrder: readonly MetalId[];
+}) => {
   const [isHeld, setIsHeld] = useState(false);
-  const quotes = METAL_IDS.map((metalId) => quoteOf(market, metalId));
+  const quotes = metalOrder.map((metalId) => quoteOf(market, metalId));
   const release = () => setIsHeld(false);
   return (
     <>
@@ -148,21 +153,40 @@ const Ticker = ({ market }: { market: Market }) => {
 type RatesTickerProps = {
   /** Null until the rates load. The Visit button works either way. */
   market: Market | null;
+  /** The subreddit's core metal first. */
+  metalOrder: readonly MetalId[];
   onOpen: () => void;
 };
 
+const metalList = new Intl.ListFormat('en-IN', {
+  style: 'long',
+  type: 'conjunction',
+});
+
+/** Such as "Silver, gold and platinum rates". */
+const listMetals = (metalOrder: readonly MetalId[]) => {
+  const list = metalList.format(
+    metalOrder.map((metalId) => METALS[metalId].name.toLowerCase())
+  );
+  return `${list.charAt(0).toUpperCase()}${list.slice(1)} rates`;
+};
+
 /** Today's rates for all three metals, and a button to the full tracker. */
-export const RatesTicker = ({ market, onOpen }: RatesTickerProps) => (
+export const RatesTicker = ({
+  market,
+  metalOrder,
+  onOpen,
+}: RatesTickerProps) => (
   <div className="flex h-14 shrink-0 gap-2">
     <section
       aria-label="Today’s rates"
       className="min-w-0 flex-1 overflow-hidden rounded-xl bg-(--surface)"
     >
       {market ? (
-        <Ticker market={market} />
+        <Ticker market={market} metalOrder={metalOrder} />
       ) : (
         <p className="flex h-full items-center px-3.5 text-[13px] font-bold">
-          Gold, silver and platinum rates
+          {listMetals(metalOrder)}
         </p>
       )}
     </section>

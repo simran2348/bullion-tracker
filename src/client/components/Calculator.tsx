@@ -180,7 +180,7 @@ export const Calculator = ({
         </ul>
       </div>
       <p className="flex items-baseline justify-between gap-2 border-t-2 border-(--rule) pt-1.5">
-        <span>{isBudget ? 'You get' : 'You pay'}</span>
+        <span>{isBudget ? 'You get' : 'Value'}</span>
         <span className="text-[22px] leading-none wide:text-[26px] font-black tracking-tight">
           {isBudget ? formatGrams(quote.grams) : formatRupees(quote.total)}
         </span>

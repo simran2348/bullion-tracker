@@ -1,19 +1,32 @@
 import { redis } from '@devvit/web/server';
-import { DEFAULT_GST_PERCENT, MAX_GST_PERCENT } from '../../shared/bullion';
+import {
+  DEFAULT_CORE_METAL,
+  DEFAULT_GST_PERCENT,
+  MAX_GST_PERCENT,
+} from '../../shared/bullion';
 import type { BullionProperties } from '../../shared/bullion';
+import { isMetalId } from '../../shared/market';
 
-/** A hash of the moderators' settings for the rates: gstPercent. */
+/** A hash of the moderators' settings for the rates: gstPercent, coreMetal. */
 const KEY = 'bullion';
 
 export const getBullionProperties = async (): Promise<BullionProperties> => {
-  const saved = await redis.hGet(KEY, 'gstPercent');
-  return { gstPercent: saved ? Number(saved) : DEFAULT_GST_PERCENT };
+  const saved = await redis.hGetAll(KEY);
+  return {
+    gstPercent: saved.gstPercent
+      ? Number(saved.gstPercent)
+      : DEFAULT_GST_PERCENT,
+    coreMetal: isMetalId(saved.coreMetal)
+      ? saved.coreMetal
+      : DEFAULT_CORE_METAL,
+  };
 };
 
 export const setBullionProperties = async ({
   gstPercent,
+  coreMetal,
 }: BullionProperties) => {
-  await redis.hSet(KEY, { gstPercent: String(gstPercent) });
+  await redis.hSet(KEY, { gstPercent: String(gstPercent), coreMetal });
 };
 
 /**
@@ -26,4 +39,10 @@ export const parseGstPercent = (text: unknown) => {
   if (!match) return null;
   const value = Number(match[1]);
   return value <= MAX_GST_PERCENT ? value : null;
+};
+
+/** Reads the core metal from the form's select field. Null if it is not one. */
+export const parseCoreMetal = (choice: unknown) => {
+  const value = Array.isArray(choice) ? choice[0] : undefined;
+  return isMetalId(value) ? value : null;
 };

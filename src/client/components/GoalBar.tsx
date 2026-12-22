@@ -2,12 +2,17 @@ import type { MetalId } from '../../shared/market';
 import { useSize } from '../hooks/useSize';
 import { formatCount } from '../lib/format';
 import { METALS, nextMetalId } from '../lib/metals';
-import { IngotBuddy } from './IngotBuddy';
+import { BUDDY_WIDTH, IngotBuddy } from './IngotBuddy';
 
 /** The bar's border, and the line between its filled and empty parts. */
 const LINE = 2.5;
 /** The curve inside each rounded end: the bar's 12px corners, less the border. */
 const INNER_RADIUS = 12 - LINE;
+
+/** He is drawn half as large again on the bar. */
+const BUDDY_SCALE = 1.5;
+/** How close his middle comes to each end, so he stays on the bar. */
+const BUDDY_MARGIN = 38;
 
 type GoalBarProps = {
   members: number;
@@ -32,26 +37,34 @@ export const GoalBar = ({
   const hasLine =
     width === 0 ||
     (fillEnd - LINE >= INNER_RADIUS && fillEnd <= inside - INNER_RADIUS);
+  // Placed on a whole pixel, where his outline is sharpest.
+  const buddyMiddle = Math.min(
+    Math.max((width * percent) / 100, BUDDY_MARGIN),
+    width - BUDDY_MARGIN
+  );
+  const buddyLeft = Math.round(buddyMiddle - (BUDDY_WIDTH * BUDDY_SCALE) / 2);
   return (
     <div className="w-full">
       <div className="relative h-18">
-        <div
-          // Half his width is 38px, which keeps him on the bar at both ends.
-          style={{ left: `clamp(38px, ${percent}%, 100% - 38px)` }}
-          className="absolute bottom-0 -translate-x-1/2 transition-[left] duration-700"
-        >
-          {/* Tapping him turns the post to the next metal, and he hops again. */}
-          <button
-            type="button"
-            aria-label={`Change the colours to ${METALS[nextMetalId(metalId)].name.toLowerCase()}`}
-            onClick={onSwitchMetal}
-            className="block origin-bottom scale-150 cursor-pointer rounded-lg outline-offset-2 outline-(--ink) focus-visible:outline-2"
+        {/* He waits until the bar is measured, so he never slides in from the side. */}
+        {width > 0 && (
+          <div
+            style={{ left: buddyLeft }}
+            className="absolute bottom-0 transition-[left] duration-700"
           >
-            <div key={metalId} className="animate-hop">
-              <IngotBuddy mood="up" />
-            </div>
-          </button>
-        </div>
+            {/* Tapping him turns the post to the next metal, and he hops again. */}
+            <button
+              type="button"
+              aria-label={`Change the colours to ${METALS[nextMetalId(metalId)].name.toLowerCase()}`}
+              onClick={onSwitchMetal}
+              className="block cursor-pointer rounded-lg outline-offset-2 outline-(--ink) focus-visible:outline-2"
+            >
+              <div key={metalId} className="animate-hop">
+                <IngotBuddy mood="up" scale={BUDDY_SCALE} />
+              </div>
+            </button>
+          </div>
+        )}
       </div>
       <div
         ref={barRef}
