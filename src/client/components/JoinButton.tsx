@@ -2,27 +2,37 @@ import { navigateTo } from '@devvit/web/client';
 import type { Community } from '../../shared/community';
 import { useJoin } from '../hooks/useJoin';
 
-const STYLE =
-  'flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-(--ink) px-3 text-[15px] font-bold text-(--flood) outline-offset-2 outline-(--ink) focus-visible:outline-2';
+const BASE =
+  'flex h-11 w-full cursor-pointer items-center justify-center rounded-xl px-3 text-[15px] font-bold outline-offset-2 outline-(--ink) focus-visible:outline-2';
+const STYLE = `${BASE} bg-(--ink) text-(--flood)`;
 
-/** Joins in one tap, or sends people to the subreddit if Reddit refuses. */
+/**
+ * Joins in one tap, or sends people to the subreddit if Reddit refuses. Once
+ * they have joined, it opens the subreddit's top posts of the day instead.
+ */
 export const JoinButton = ({
   name,
   onCount,
+  hasJoined,
 }: {
   name: string;
   /** Gets the new member count after joining. */
   onCount: (community: Community) => void;
+  /** The server remembers that this account joined, maybe on another device. */
+  hasJoined: boolean;
 }) => {
-  const { status, join } = useJoin(onCount);
+  const { status, join } = useJoin(onCount, hasJoined);
   if (status === 'joined') {
     return (
-      <p
-        role="status"
-        className="flex h-11 items-center justify-center rounded-xl border-2 border-(--ink) text-[15px] font-bold"
+      <button
+        type="button"
+        onClick={() =>
+          navigateTo(`https://www.reddit.com/r/${name}/top/?t=day`)
+        }
+        className={`${BASE} border-2 border-(--ink)`}
       >
-        You’re in. Welcome!
-      </p>
+        <span className="truncate">See top posts in r/{name}</span>
+      </button>
     );
   }
   if (status === 'failed') {

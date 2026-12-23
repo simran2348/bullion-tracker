@@ -24,6 +24,11 @@ export type Joined = {
   community: Community | null;
 };
 
+/** Whether the viewer joined through the app, on any device. */
+export type JoinRecord = {
+  hasJoined: boolean;
+};
+
 /** What the post needs to know about the person looking at it. */
 export type Viewer = {
   /** Moderators can post the goal card to the subreddit. */

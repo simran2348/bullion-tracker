@@ -33,7 +33,9 @@ Moderators see a **Post** button next to **Yayy!**. It asks for a title, then po
 
 Tapping **Join** makes the person a member of the subreddit, using their own account. It only happens when they tap the button. The count goes up by one straight away, because Reddit's own count can take a few minutes to catch up. Only Reddit's count can complete a goal. If Reddit does not allow it, the button opens the subreddit so they can join there. Everything else in the app works without joining.
 
-The app does not save who tapped the button.
+After joining, the button becomes **See top posts**, which opens the subreddit's top posts of the day. The app's server remembers the person's Reddit user ID for a year, and nothing else about them, so it stays that way after a reload and on every device they use. The post waits up to 3 seconds for that answer when it first loads, so the button does not flash **Join** first. Their device keeps a copy too.
+
+Reddit does not let apps check who is a member. So someone who leaves from the subreddit's page still sees **See top posts** until the app's record of their join is deleted, a year after they joined. Other accounts see **Join**.
 
 ## Rates
 

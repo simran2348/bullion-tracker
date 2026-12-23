@@ -56,6 +56,8 @@ type HomeProps = {
   onOpenRates: () => void;
   /** Shows a newer member count, such as straight after joining. */
   onCommunityChange: (community: Community) => void;
+  /** The server remembers that this account joined, maybe on another device. */
+  hasJoined: boolean;
 };
 
 /** The first thing people see: the member goal, with today's rates below. */
@@ -67,6 +69,7 @@ export const Home = ({
   onSwitchMetal,
   onOpenRates,
   onCommunityChange,
+  hasJoined,
 }: HomeProps) => {
   const { isCelebrating, finish } = useCelebration(community.reached);
   const isShowingCard = community.reached !== null && isCelebrating;
@@ -106,7 +109,11 @@ export const Home = ({
             isEntering={hasSaidYay}
           />
         )}
-        <JoinButton name={community.name} onCount={onCommunityChange} />
+        <JoinButton
+          name={community.name}
+          onCount={onCommunityChange}
+          hasJoined={hasJoined}
+        />
         <RatesTicker
           market={market}
           metalOrder={metalOrder}

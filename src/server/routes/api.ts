@@ -4,6 +4,7 @@ import type {
   Community,
   GoalCardPosted,
   Joined,
+  JoinRecord,
   Viewer,
 } from '../../shared/community';
 import type { BullionProperties } from '../../shared/bullion';
@@ -19,6 +20,7 @@ import {
 } from '../core/community';
 import type { PostedCard } from '../core/community';
 import { getBullionProperties } from '../core/bullion';
+import { hasJoined, rememberJoin } from '../core/joined';
 import { getMarket } from '../core/rates';
 
 type ErrorResponse = {
@@ -124,8 +126,21 @@ api.get('/community', async (c) => {
  * Joins the subreddit as the person who tapped, never on its own. Replies
  * with the updated member count, or null if only the count could not be read.
  */
+/** Whether the viewer joined through the app, so every device shows it. */
+api.get('/joined', async (c) => {
+  const { userId } = context;
+  if (!userId) return c.json<JoinRecord>({ hasJoined: false });
+  try {
+    return c.json<JoinRecord>({ hasJoined: await hasJoined(userId) });
+  } catch (error) {
+    console.error(`Could not check for a join: ${describe(error)}`);
+    return c.json<JoinRecord>({ hasJoined: false });
+  }
+});
+
 api.post('/join', async (c) => {
-  if (!context.userId) {
+  const { userId } = context;
+  if (!userId) {
     return c.json<ErrorResponse>(
       { status: 'error', message: 'Log in to join' },
       401
@@ -143,9 +158,14 @@ api.post('/join', async (c) => {
       502
     );
   }
+  // Someone the app already counted is a member already, so no bump for them.
+  const isNewJoin = await rememberJoin(userId).catch((error: unknown) => {
+    console.error(`Joined, but could not remember it: ${describe(error)}`);
+    return true;
+  });
   try {
     const community =
-      countBefore === null
+      countBefore === null || !isNewJoin
         ? await refreshCommunity()
         : await recordJoin(countBefore);
     return c.json<Joined>({ community });

@@ -4,7 +4,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DEFAULT_GST_PERCENT, orderMetals } from '../shared/bullion';
 import type { BullionProperties } from '../shared/bullion';
-import type { Community } from '../shared/community';
+import type { Community, JoinRecord } from '../shared/community';
 import type { Market } from '../shared/market';
 import { Home } from './components/Home';
 import { LoadScreen } from './components/LoadScreen';
@@ -20,10 +20,10 @@ import { nextMetalId } from './lib/metals';
 const COMMUNITY_RELOAD_MS = 30_000;
 
 /**
- * On a first visit the post waits this long at most to hear the subreddit's
- * core metal, then opens in gold.
+ * The post waits this long at most to hear the subreddit's core metal and
+ * whether the viewer joined, then opens in gold, showing Join.
  */
-const CORE_METAL_WAIT_MS = 3_000;
+const FIRST_LOAD_WAIT_MS = 3_000;
 
 export const Splash = () => {
   const [page, setPage] = useState<'home' | 'rates'>('home');
@@ -34,16 +34,20 @@ export const Splash = () => {
   const market = useServerData<Market>('/api/market');
   // Loaded with everything else, so the calculator has it before it opens.
   const bullion = useServerData<BullionProperties>('/api/bullion');
-  const [isBullionLate, setIsBullionLate] = useState(false);
+  // Asked now, so the Join button is right the first time it shows.
+  const joinRecord = useServerData<JoinRecord>('/api/joined');
+  const [isWaitOver, setIsWaitOver] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setIsBullionLate(true), CORE_METAL_WAIT_MS);
+    const timer = setTimeout(() => setIsWaitOver(true), FIRST_LOAD_WAIT_MS);
     return () => clearTimeout(timer);
   }, []);
   // One metal colours the whole post, on both pages.
   const { metalId, coreMetal, isKnown, chooseMetal } = useStoredMetal({
     coreMetal: bullion.data?.coreMetal ?? null,
-    isDone: bullion.data !== null || bullion.hasFailed || isBullionLate,
+    isDone: bullion.data !== null || bullion.hasFailed || isWaitOver,
   });
+  const isJoinKnown =
+    joinRecord.data !== null || joinRecord.hasFailed || isWaitOver;
   const metalOrder = orderMetals(coreMetal);
   const openHome = () => setPage('home');
   const openRates = () => setPage('rates');
@@ -68,7 +72,7 @@ export const Splash = () => {
       />
     );
   }
-  return community.data && isKnown ? (
+  return community.data && isKnown && isJoinKnown ? (
     <Home
       community={community.data}
       market={market.data}
@@ -77,6 +81,7 @@ export const Splash = () => {
       onSwitchMetal={() => chooseMetal(nextMetalId(metalId))}
       onOpenRates={openRates}
       onCommunityChange={community.replace}
+      hasJoined={joinRecord.data?.hasJoined ?? false}
     />
   ) : (
     <LoadScreen
